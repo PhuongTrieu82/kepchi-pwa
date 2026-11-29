@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Quản Lý Kẹp Chì Đầu Máy v16.10</title>
+    <title>Quản Lý Kẹp Chì Đầu Máy v16.11</title>
     <meta name="author" content="Triệu Việt Phương">
     <meta name="copyright" content="© 2026 Triệu Việt Phương. All rights reserved.">
     <meta name="theme-color" content="#312e81">
@@ -14,7 +14,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="Kẹp Chì">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="application-version" content="16.10">
+    <meta name="application-version" content="16.11">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
@@ -265,7 +265,7 @@
                 <span class="text-xl">🛡️</span>
                 <div>
                     <h1 class="text-sm md:text-lg font-bold leading-tight">QUẢN LÝ KẸP CHÌ ĐẦU MÁY</h1>
-                    <p class="text-[10px] text-indigo-200">v16.10 · <span id="syncStatus" class="font-semibold">...</span></p>
+                    <p class="text-[10px] text-indigo-200">v16.11 · <span id="syncStatus" class="font-semibold">...</span></p>
                 </div>
             </div>
             <div class="hidden md:flex items-center gap-1.5">
@@ -495,7 +495,7 @@
     </main>
 
     <footer class="bg-white border-t py-3 text-center text-[11px] text-gray-500 mt-6 shadow-inner no-print">
-        <p>Hệ thống Quản lý Niêm Phong Kẹp Chì Đầu Máy (v16.10) | Bản quyền © 2026 thuộc về <strong class="text-indigo-900">Triệu Việt Phương</strong>. All rights reserved.</p>
+        <p>Hệ thống Quản lý Niêm Phong Kẹp Chì Đầu Máy (v16.11) | Bản quyền © 2026 thuộc về <strong class="text-indigo-900">Triệu Việt Phương</strong>. All rights reserved.</p>
     </footer>
 
     <div id="bienBanConfigModal" class="fixed inset-0 bg-black bg-opacity-70 hidden flex items-center justify-center p-3 z-[85]">
@@ -511,8 +511,8 @@
                 </div>
                 <div class="grid grid-cols-3 gap-2">
                     <div>
-                        <label class="block text-xs font-semibold text-gray-700 mb-1">Ngày (dd/mm/yy):</label>
-                        <input type="text" id="cfgNgay" class="w-full px-3 py-2 border rounded-lg text-xs">
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Ngày:</label>
+                        <input type="date" id="cfgNgay" class="w-full px-3 py-2 border rounded-lg text-xs">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-gray-700 mb-1">Giờ:</label>
@@ -628,8 +628,8 @@
                     <p id="addSealLiveWarn" class="text-[11px] font-bold text-red-600 mt-1 hidden"></p>
                 </div>
                 <div class="mb-3">
-                    <label class="block text-xs font-semibold text-gray-700 mb-1">📅 Ngày tháng (dd/mm/yy):</label>
-                    <input type="text" id="addSealDate" required class="w-full px-3 py-2 border rounded-lg text-xs">
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">📅 Ngày tháng:</label>
+                    <input type="date" id="addSealDate" required class="w-full px-3 py-2 border rounded-lg text-xs">
                 </div>
                 <div class="mb-4">
                     <label class="block text-xs font-semibold text-gray-700 mb-1">📷 Ảnh:</label>
@@ -658,8 +658,8 @@
             <h3 class="text-base font-bold mb-3 text-indigo-900">✏️ Thay thế kẹp chì</h3>
             <form id="updateSealForm" onsubmit="saveSealReplacement(event)">
                 <div class="mb-3">
-                    <label class="block text-xs font-semibold text-gray-700 mb-1">📅 Ngày thay thế (dd/mm/yy):</label>
-                    <input type="text" id="inputDate" required class="w-full px-3 py-2 border rounded-lg text-xs font-semibold">
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">📅 Ngày thay thế:</label>
+                    <input type="date" id="inputDate" required class="w-full px-3 py-2 border rounded-lg text-xs font-semibold">
                 </div>
                 <div class="mb-3 p-3 bg-red-50 border border-red-200 rounded-lg">
                     <label class="block text-xs font-bold text-red-800 mb-1.5">🛑 Chọn các con chì cũ cần HỦY:</label>
@@ -706,8 +706,8 @@
                     <div id="removeSealsCheckboxList" class="space-y-1.5 text-xs mb-2"></div>
                 </div>
                 <div class="mb-3">
-                    <label class="block text-xs font-semibold text-gray-700 mb-1">📅 Ngày tháo (dd/mm/yy):</label>
-                    <input type="text" id="removeSealDate" required class="w-full px-3 py-2 border rounded-lg text-xs">
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">📅 Ngày tháo:</label>
+                    <input type="date" id="removeSealDate" required class="w-full px-3 py-2 border rounded-lg text-xs">
                 </div>
                 <div class="mb-4">
                     <label class="block text-xs font-semibold text-gray-700 mb-1">📝 Lý do tháo:</label>
@@ -726,8 +726,8 @@
             <h3 class="text-base font-bold mb-3 text-indigo-900">✏️ Sửa Lịch Sử / Khôi Phục Chì</h3>
             <form onsubmit="saveEditedHistory(event)">
                 <div class="mb-3">
-                    <label class="block text-xs font-semibold text-gray-700 mb-1">📅 Ngày (dd/mm/yy):</label>
-                    <input type="text" id="editHistDate" required class="w-full px-3 py-2 border rounded-lg text-xs font-semibold">
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">📅 Ngày:</label>
+                    <input type="date" id="editHistDate" required class="w-full px-3 py-2 border rounded-lg text-xs font-semibold">
                 </div>
                 <div class="mb-3">
                     <label class="block text-xs font-semibold text-gray-700 mb-1">✅ Số chì mới:</label>
@@ -806,12 +806,12 @@
             <h3 class="text-base font-bold mb-3 text-indigo-900">📈 Thống kê tổng số chì đã tiêu thụ</h3>
             <div class="grid grid-cols-2 gap-2 mb-3">
                 <div>
-                    <label class="block text-[10px] font-semibold text-gray-600 mb-1">Từ ngày (dd/mm/yy):</label>
-                    <input type="text" id="statsFromDate" class="w-full px-2.5 py-1.5 border rounded text-xs">
+                    <label class="block text-[10px] font-semibold text-gray-600 mb-1">Từ ngày:</label>
+                    <input type="date" id="statsFromDate" class="w-full px-2.5 py-1.5 border rounded text-xs">
                 </div>
                 <div>
-                    <label class="block text-[10px] font-semibold text-gray-600 mb-1">Đến ngày (dd/mm/yy):</label>
-                    <input type="text" id="statsToDate" class="w-full px-2.5 py-1.5 border rounded text-xs">
+                    <label class="block text-[10px] font-semibold text-gray-600 mb-1">Đến ngày:</label>
+                    <input type="date" id="statsToDate" class="w-full px-2.5 py-1.5 border rounded text-xs">
                 </div>
             </div>
             <button onclick="calculateSealStats()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-2 rounded text-xs font-semibold mb-3 shadow">
@@ -880,8 +880,8 @@
                         <input type="text" id="siSoHieu" placeholder="VD: 01/2026" class="w-full px-3 py-2 border rounded-lg text-xs">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-gray-700 mb-1">📅 Ngày xuất (dd/mm/yy):</label>
-                        <input type="text" id="siNgay" required class="w-full px-3 py-2 border rounded-lg text-xs">
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">📅 Ngày xuất:</label>
+                        <input type="date" id="siNgay" required class="w-full px-3 py-2 border rounded-lg text-xs">
                     </div>
                 </div>
                 <div class="grid grid-cols-2 gap-2 mb-3">
@@ -1049,8 +1049,8 @@
                 <div class="mb-3">
                     <label class="block text-xs font-semibold text-gray-700 mb-1">Lớp / Nhóm:</label>
                     <select id="newPosLayer" class="w-full px-3 py-2 border rounded-lg text-xs bg-white">
-                        <option value="Lớp 1 (Trọng yếu)">Lớp 1 (Trọng yếu)</option>
-                        <option value="Lớp 2 (Bên ngoài)">Lớp 2 (Bên ngoài)</option>
+                        <option value="Lớp 1 (Trọng yếu)">Lớp 1</option>
+                        <option value="Lớp 2 (Bên ngoài)">Lớp 2</option>
                     </select>
                 </div>
                 <div class="mb-3">
@@ -1102,8 +1102,8 @@
                 <div class="mb-3">
                     <label class="block text-xs font-semibold text-gray-700 mb-1">Lớp / Nhóm:</label>
                     <select id="renamePosLayer" class="w-full px-3 py-2 border rounded-lg text-xs bg-white">
-                        <option value="Lớp 1 (Trọng yếu)">Lớp 1 (Trọng yếu)</option>
-                        <option value="Lớp 2 (Bên ngoài)">Lớp 2 (Bên ngoài)</option>
+                        <option value="Lớp 1 (Trọng yếu)">Lớp 1</option>
+                        <option value="Lớp 2 (Bên ngoài)">Lớp 2</option>
                     </select>
                 </div>
                 <div class="mb-4">
@@ -1141,8 +1141,8 @@
                     <select id="moveTargetPosSelect" required class="w-full px-3 py-2 border-2 border-cyan-600 rounded-lg text-xs font-bold bg-white"></select>
                 </div>
                 <div class="mb-3">
-                    <label class="block text-xs font-semibold text-gray-700 mb-1">📅 Ngày chuyển (dd/mm/yy):</label>
-                    <input type="text" id="moveSealDate" required class="w-full px-3 py-2 border rounded-lg text-xs">
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">📅 Ngày chuyển:</label>
+                    <input type="date" id="moveSealDate" required class="w-full px-3 py-2 border rounded-lg text-xs">
                 </div>
                 <div class="mb-4">
                     <label class="block text-xs font-semibold text-gray-700 mb-1">📝 Ghi chú / Lý do:</label>
@@ -2443,6 +2443,18 @@
         box.innerHTML = html;
     }
 
+    function setDateField(id, ddmmyy) {
+        const el = document.getElementById(id); if (!el) return;
+        const m = /^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})$/.exec(String(ddmmyy || '').trim());
+        if (!m) { el.value = ''; return; }
+        const yr = m[3].length === 2 ? '20' + m[3] : m[3];
+        el.value = `${yr}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+    }
+    function getDateField(id) {
+        const el = document.getElementById(id); if (!el || !el.value) return '';
+        const [y, mo, d] = el.value.split('-');
+        return `${d}/${mo}/${y.slice(-2)}`;
+    }
     function getTodayDDMMYY() {
         const now = new Date();
         return `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${String(now.getFullYear()).slice(-2)}`;
@@ -2626,7 +2638,7 @@
                 <div class="flex justify-between items-start">
                     <div>
                         <h4 class="font-extrabold text-gray-800 text-sm md:text-base">${esc(seal.name)}</h4>
-                        <p class="text-[11px] text-indigo-700 font-semibold">${esc(seal.layer)} · <b class="text-blue-600">${activeArr.length}</b> số chì đang dùng</p>
+                        <p class="text-[11px] text-indigo-700 font-semibold">${esc(layerLabel(seal.layer))} · <b class="text-blue-600">${activeArr.length}</b> số chì đang dùng</p>
                     </div>
                     <div class="flex items-center gap-1">
                         <button onclick="openRenamePositionModal(${sIdx})" class="admin-only text-indigo-600 hover:bg-indigo-50 text-xs font-bold px-2 py-1 rounded" title="Đổi tên vị trí">✏️ Đổi tên</button>
@@ -2677,7 +2689,7 @@
             const open = filter ? true : (layerOpen[g.layer] !== false);
             html += `<details class="space-y-3" ${open ? 'open' : ''} data-layer="${escAttr(g.layer)}" ontoggle="if(!positionFilterText.trim()) layerOpen[this.dataset.layer]=this.open">
                 <summary class="cursor-pointer select-none bg-indigo-100 text-indigo-900 font-bold text-sm px-3 py-2.5 rounded-lg flex flex-wrap justify-between items-center gap-1">
-                    <span>${esc(g.layer)}</span>
+                    <span>${esc(layerLabel(g.layer))}</span>
                     <span class="text-[11px] font-semibold">${g.items.length} vị trí · ${total} chì${empty ? ` · <span class="text-amber-700">⚠️ ${empty} trống</span>` : ''}</span>
                 </summary>
                 <div class="space-y-3 pt-3">${cards}</div>
@@ -2795,7 +2807,7 @@
         if (!loc) return;
         const now = new Date();
         document.getElementById('cfgGio').value = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-        document.getElementById('cfgNgay').value = getTodayDDMMYY();
+        setDateField('cfgNgay', getTodayDDMMYY());
         document.getElementById('cfgSoTau').value = '';
         document.getElementById('cfgDiaDiem').value = 'kho PXVD4';
         const savedDiaDanh = localStorage.getItem(CONFIG.STORAGE_KEYS.DIA_DANH) || 'Vinh';
@@ -2927,7 +2939,7 @@
         if (!loc) return;
         const soTau = document.getElementById('cfgSoTau').value.trim() || 'Không có';
         const gioStr = document.getElementById('cfgGio').value;
-        const ngayStr = document.getElementById('cfgNgay').value;
+        const ngayStr = getDateField('cfgNgay');
         const diaDanh = document.getElementById('cfgDiaDanh').value.trim() || 'Vinh';
         const diaDiem = document.getElementById('cfgDiaDiem').value;
 
@@ -3099,7 +3111,7 @@
         const seal = sealList[sealIdx];
         document.getElementById('addSealPositionName').innerText = `Vị trí: ${seal.name}`;
         document.getElementById('addSealForm').reset();
-        document.getElementById('addSealDate').value = getTodayDDMMYY();
+        setDateField('addSealDate', getTodayDDMMYY());
         document.getElementById('addSealImgName').textContent = 'Chưa chọn ảnh.';
         liveSealCheck('inputNewSingleSeal', 'addSealLiveWarn');
         document.getElementById('addSealModal').classList.remove('hidden');
@@ -3108,7 +3120,7 @@
     function saveNewSealNumber(event) {
         event.preventDefault();
         const newSealStr = document.getElementById('inputNewSingleSeal').value.trim();
-        const date = document.getElementById('addSealDate').value.trim();
+        const date = getDateField('addSealDate');
         const fileInput = document.getElementById('addSealImageFile');
 
         let newCodesArr = parseSealInput(newSealStr);
@@ -3174,7 +3186,7 @@
         let sealList = getSealArray(locomotives[activeLocoIndex]);
         const seal = sealList[sealIdx];
         document.getElementById('updateSealForm').reset();
-        document.getElementById('inputDate').value = getTodayDDMMYY();
+        setDateField('inputDate', getTodayDDMMYY());
         document.getElementById('updateSealImgName').textContent = 'Chưa chọn ảnh.';
         const container = document.getElementById('currentSealsCheckboxList');
         container.innerHTML = '';
@@ -3198,7 +3210,7 @@
 
     function saveSealReplacement(event) {
         event.preventDefault();
-        const date = document.getElementById('inputDate').value.trim();
+        const date = getDateField('inputDate');
         const newSealStr = document.getElementById('inputNewSeal').value.trim();
         const reason = document.getElementById('inputReason').value.trim() || 'Thay mới định kỳ';
         const fileInput = document.getElementById('updateSealImageFile');
@@ -3278,7 +3290,7 @@
         activeSealIndex = sealIdx;
         let sealList = getSealArray(locomotives[activeLocoIndex]);
         const seal = sealList[sealIdx];
-        document.getElementById('removeSealDate').value = getTodayDDMMYY();
+        setDateField('removeSealDate', getTodayDDMMYY());
         document.getElementById('removeSealReason').value = 'Tháo dỡ định kỳ';
         const container = document.getElementById('removeSealsCheckboxList');
         container.innerHTML = '';
@@ -3329,7 +3341,7 @@
 
     function confirmRemoveSeals(event) {
         event.preventDefault();
-        const date = document.getElementById('removeSealDate').value.trim();
+        const date = getDateField('removeSealDate');
         const reason = document.getElementById('removeSealReason').value.trim() || 'Tháo dỡ';
         let selectedToRemove = [];
         document.querySelectorAll('input[name="removeSealCheckbox"]:checked').forEach(cb => selectedToRemove.push(cb.value));
@@ -3383,7 +3395,7 @@
             let seal = sealList[sealIdx];
             let histArr = getHistoryArray(seal);
             const h = histArr[histIdx];
-            document.getElementById('editHistDate').value = h.date || '';
+            setDateField('editHistDate', h.date || '');
             document.getElementById('editHistNewSeal').value = h.newSeal || '';
             document.getElementById('editHistOldSeal').value = h.oldSeal || '';
             document.getElementById('editHistReason').value = h.reason || '';
@@ -3400,7 +3412,7 @@
         if (!canModifyEntry(h)) { closeModal('editHistoryModal'); denyEntry(); return; }
         createSafetyBackup('edit_history');
         const beforeEdit = { date: h.date, newSeal: h.newSeal, oldSeal: h.oldSeal, reason: h.reason };
-        h.date = document.getElementById('editHistDate').value.trim();
+        h.date = getDateField('editHistDate');
         h.newSeal = document.getElementById('editHistNewSeal').value.trim();
         h.oldSeal = document.getElementById('editHistOldSeal').value.trim();
         h.reason = document.getElementById('editHistReason').value.trim();
@@ -3668,19 +3680,20 @@
     function openSettingsModal() { updateAuthUI(); document.getElementById('settingsModal').classList.remove('hidden'); }
 
     function openStatsModal() {
-        document.getElementById('statsFromDate').value = "01/01/26";
-        document.getElementById('statsToDate').value = getTodayDDMMYY();
+        setDateField('statsFromDate', "01/01/26");
+        setDateField('statsToDate', getTodayDDMMYY());
         document.getElementById('statsResultArea').classList.add('hidden');
         document.getElementById('statsModal').classList.remove('hidden');
     }
+    function layerLabel(l) { return String(l || '').replace(/\s*\(.*?\)\s*/g, '').trim(); }
     function parseDate(dateStr) {
         const parts = dateStr.split('/');
         if (parts.length !== 3) return null;
         return new Date(`20${parts[2]}`, parts[1] - 1, parts[0]);
     }
     function calculateSealStats() {
-        const fromDate = parseDate(document.getElementById('statsFromDate').value.trim());
-        const toDate = parseDate(document.getElementById('statsToDate').value.trim());
+        const fromDate = parseDate(getDateField('statsFromDate'));
+        const toDate = parseDate(getDateField('statsToDate'));
         if (!fromDate || !toDate) { showToast('⚠️ Định dạng ngày không hợp lệ!', 'warn'); return; }
         let totalCount = 0;
         locomotives.forEach(loc => {
@@ -3797,12 +3810,11 @@
 
             locosWithSeals.forEach((loc, idx) => {
                 csvRows.push(['ĐẦU MÁY ' + loc.number + ' — ' + loc.totalSeals + ' chì']);
-                csvRows.push(['STT', 'Vị trí niêm phong', 'Số chì đang dùng', 'Số lượng']);
+                csvRows.push(['STT', 'Vị trí niêm phong', 'Số chì đang dùng']);
                 loc.positions.forEach((pos, pIdx) => {
-                    const sealsStr = pos.seals.map(s => "'" + s).join(', ');
-                    csvRows.push([pIdx + 1, pos.name, sealsStr, pos.seals.length]);
+                    csvRows.push([pIdx + 1, pos.name, pos.seals.join(' + ') + ' = ' + pos.seals.length]);
                 });
-                csvRows.push(['', 'TỔNG CỘNG', '', loc.totalSeals]);
+                csvRows.push(['', 'TỔNG CỘNG = ' + loc.totalSeals, '']);
                 if (idx < locosWithSeals.length - 1) {
                     csvRows.push([]);
                     csvRows.push([]);
@@ -3959,7 +3971,7 @@
         const sealList = getSealArray(loc);
         const seal = sealList[sealIdx];
         if (!seal) return;
-        document.getElementById('renamePosOldInfo').innerText = `Hiện tại: ${seal.name} (${seal.layer})`;
+        document.getElementById('renamePosOldInfo').innerText = `Hiện tại: ${seal.name} (${layerLabel(seal.layer)})`;
         document.getElementById('renamePosLayer').value = seal.layer || 'Lớp 1 (Trọng yếu)';
         document.getElementById('renamePosNameInput').value = seal.name || '';
         document.getElementById('renamePositionModal').classList.remove('hidden');
@@ -4000,7 +4012,7 @@
 
     function openCreateStationIssueModal() {
         document.getElementById('siSoHieu').value = '';
-        document.getElementById('siNgay').value = getTodayDDMMYY();
+        setDateField('siNgay', getTodayDDMMYY());
         document.getElementById('siNguoiGiao').value = 'Triệu Việt Phương';
         document.getElementById('siNguoiNhan').value = '';
         document.getElementById('siRangeFrom').value = '';
@@ -4049,7 +4061,7 @@
         event.preventDefault();
         const receiverUnit = document.getElementById('siReceiverUnit').value;
         const soHieu = document.getElementById('siSoHieu').value.trim();
-        const ngay = document.getElementById('siNgay').value.trim();
+        const ngay = getDateField('siNgay');
         const nguoiGiao = document.getElementById('siNguoiGiao').value.trim();
         const nguoiNhan = document.getElementById('siNguoiNhan').value.trim();
         const reason = document.getElementById('siReason').value.trim();
