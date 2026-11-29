@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Quản Lý Kẹp Chì Đầu Máy v16.12</title>
+    <title>Quản Lý Kẹp Chì Đầu Máy v17.0</title>
     <meta name="author" content="Triệu Việt Phương">
     <meta name="copyright" content="© 2026 Triệu Việt Phương. All rights reserved.">
     <meta name="theme-color" content="#312e81">
@@ -14,7 +14,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="Kẹp Chì">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="application-version" content="16.12">
+    <meta name="application-version" content="17.0">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
@@ -265,7 +265,7 @@
                 <span class="text-xl">🛡️</span>
                 <div>
                     <h1 class="text-sm md:text-lg font-bold leading-tight">QUẢN LÝ KẸP CHÌ ĐẦU MÁY</h1>
-                    <p class="text-[10px] text-indigo-200">v16.12 · <span id="syncStatus" class="font-semibold">...</span></p>
+                    <p class="text-[10px] text-indigo-200">v17.0 · <span id="syncStatus" class="font-semibold">...</span></p>
                 </div>
             </div>
             <div class="hidden md:flex items-center gap-1.5">
@@ -495,7 +495,7 @@
     </main>
 
     <footer class="bg-white border-t py-3 text-center text-[11px] text-gray-500 mt-6 shadow-inner no-print">
-        <p>Hệ thống Quản lý Niêm Phong Kẹp Chì Đầu Máy (v16.12) | Bản quyền © 2026 thuộc về <strong class="text-indigo-900">Triệu Việt Phương</strong>. All rights reserved.</p>
+        <p>Hệ thống Quản lý Niêm Phong Kẹp Chì Đầu Máy (v17.0) | Bản quyền © 2026 thuộc về <strong class="text-indigo-900">Triệu Việt Phương</strong>. All rights reserved.</p>
     </footer>
 
     <div id="bienBanConfigModal" class="fixed inset-0 bg-black bg-opacity-70 hidden flex items-center justify-center p-3 z-[85]">
@@ -608,7 +608,11 @@
     <div id="passwordAuthModal" class="fixed inset-0 bg-black bg-opacity-75 hidden flex items-center justify-center p-3 z-[100]">
         <div class="bg-white rounded-xl max-w-xs w-full p-5 shadow-2xl text-center">
             <h3 class="text-base font-bold mb-2 text-red-700">⚠️ Xác nhận</h3>
-            <p id="authModalDesc" class="text-xs text-gray-700 mb-4" style="white-space: pre-line;"></p>
+            <p id="authModalDesc" class="text-xs text-gray-700 mb-3" style="white-space: pre-line;"></p>
+            <label id="confirmExtraWrap" class="hidden flex items-start gap-2 text-left text-xs text-gray-700 mb-4 p-2 bg-amber-50 border border-amber-200 rounded-lg">
+                <input type="checkbox" id="confirmExtraChk" class="mt-0.5">
+                <span id="confirmExtraText"></span>
+            </label>
             <div class="flex gap-2">
                 <button type="button" onclick="cancelConfirm()" class="w-1/2 py-2 bg-gray-200 rounded-lg text-xs font-semibold">Hủy</button>
                 <button type="button" id="btnConfirmOk" onclick="submitConfirm()" class="w-1/2 py-2 bg-red-600 text-white rounded-lg text-xs font-bold shadow">Đồng ý</button>
@@ -1209,7 +1213,9 @@
 
     function getSealArray(loco) {
         if (!loco || !loco.seals) return [];
-        return Array.isArray(loco.seals) ? loco.seals : Object.values(loco.seals);
+        const arr = Array.isArray(loco.seals) ? loco.seals : Object.values(loco.seals);
+        arr.forEach(x => { if (x && x.name === 'Miệng cấp nhiên liệu') x.name = 'Họng cấp NL'; });   // đổi tên cũ → mới
+        return arr;
     }
     function getHistoryArray(seal) {
         if (!seal || !seal.history) return [];
@@ -2131,17 +2137,22 @@
     }
 
     // ---------- Hỏi xác nhận (thay cho mật khẩu cũ) ----------
-    function requestConfirm(actionDescription, callback) {
+    function requestConfirm(actionDescription, callback, extraLabel) {
         document.getElementById('authModalDesc').innerText = actionDescription;
+        const ew = document.getElementById('confirmExtraWrap');
+        document.getElementById('confirmExtraChk').checked = false;
+        if (extraLabel) { document.getElementById('confirmExtraText').innerText = extraLabel; ew.classList.remove('hidden'); }
+        else ew.classList.add('hidden');
         pendingConfirmCallback = callback;
         document.getElementById('passwordAuthModal').classList.remove('hidden');
         setTimeout(() => { const b = document.getElementById('btnConfirmOk'); if (b) b.focus(); }, 50);
     }
     function submitConfirm() {
         const cb = pendingConfirmCallback;
+        const extra = document.getElementById('confirmExtraChk').checked;
         pendingConfirmCallback = null;
         closeModal('passwordAuthModal');
-        if (cb) cb();
+        if (cb) cb(extra);
     }
     function cancelConfirm() { pendingConfirmCallback = null; closeModal('passwordAuthModal'); }
     document.addEventListener('keydown', (e) => {
@@ -2262,7 +2273,7 @@
             { id: Date.now() + 3, layer: 'Lớp 1 (Trọng yếu)', name: 'Bơm nhiên liệu', activeSeals: [], history: [] },
             { id: Date.now() + 4, layer: 'Lớp 1 (Trọng yếu)', name: 'Ống góp nhiên liệu', activeSeals: [], history: [] },
             { id: Date.now() + 5, layer: 'Lớp 1 (Trọng yếu)', name: 'Dàn bơm cao áp', activeSeals: [], history: [] },
-            { id: Date.now() + 6, layer: 'Lớp 2 (Bên ngoài)', name: 'Miệng cấp nhiên liệu', activeSeals: [], history: [] },
+            { id: Date.now() + 6, layer: 'Lớp 2 (Bên ngoài)', name: 'Họng cấp NL', activeSeals: [], history: [] },
             { id: Date.now() + 7, layer: 'Lớp 2 (Bên ngoài)', name: 'Lưới bơm nhiên liệu', activeSeals: [], history: [] },
             { id: Date.now() + 8, layer: 'Lớp 2 (Bên ngoài)', name: 'Lưới bầu lọc', activeSeals: [], history: [] }
         ];
@@ -3458,8 +3469,10 @@
         if (allHistories.length === 0) {
             container.innerHTML = `<p class="text-center text-gray-400 py-8 text-xs">Chưa có lịch sử.</p>`;
         } else {
-            let parts = '';
+            const hiddenCount = allHistories.filter(x => x.hidden).length;
+            let parts = hiddenBar(hiddenCount, -1);
             allHistories.forEach((h) => {
+                if (h.hidden && !showHiddenHist) return;
                 let imagesHtml = '';
                 const imgs = getImagesArray(h);
                 if (imgs.length > 0) {
@@ -3471,12 +3484,13 @@
                 }
                 let cleanOld = (h.oldSeal || 'Không có').replace(/\s*\(Tạo mới\)/g, '');
                 parts += `
-                    <div class="bg-gray-50 p-3 rounded-xl border text-xs space-y-1.5 shadow-sm">
+                    <div class="bg-gray-50 p-3 rounded-xl border text-xs space-y-1.5 shadow-sm ${h.hidden ? 'opacity-60' : ''}">
                         <div class="flex justify-between items-center">
-                            <span class="font-bold bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded">📅 ${escText(h.date)}</span>
+                            <span class="font-bold bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded">📅 ${escText(h.date)}${h.hidden ? ' · đã ẩn' : ''}</span>
                             <div class="flex gap-1 items-center">
                                 <span class="text-[10px] bg-indigo-900 text-white px-2 py-0.5 rounded font-semibold">${escText(h.positionName)}</span>
-                                ${canModifyEntry(h) ? `<button onclick="openEditHistoryModal(${h.sealIdx}, ${h.histIdx})" class="text-blue-600 bg-blue-50 px-2.5 py-1 rounded font-semibold">✏️ Sửa</button>` : ''}
+                                ${canModifyEntry(h) ? `<button onclick="openEditHistoryModal(${h.sealIdx}, ${h.histIdx})" class="text-blue-600 bg-blue-50 px-2.5 py-1 rounded font-semibold">✏️ Sửa</button>
+                                <button onclick="toggleHideHistory(${h.sealIdx}, ${h.histIdx}, true)" class="text-gray-700 bg-gray-200 px-2.5 py-1 rounded font-semibold">${h.hidden ? '👁 Bỏ ẩn' : '🙈 Ẩn'}</button>` : ''}
                             </div>
                         </div>
                         <p class="text-emerald-700 font-bold">✅ Mới: ${escText(h.newSeal)}</p>
@@ -3493,13 +3507,36 @@
         document.getElementById('globalHistoryModal').classList.remove('hidden');
     }
 
+    let showHiddenHist = false;
+    function toggleShowHiddenHist(sealIdx) { showHiddenHist = !showHiddenHist; if (sealIdx === -1) openGlobalHistoryModal(); else openHistoryModal(sealIdx); }
+    function hiddenBar(count, sealIdx) {
+        if (!count) return '';
+        return `<button onclick="toggleShowHiddenHist(${sealIdx})" class="w-full text-[11px] text-gray-600 bg-gray-100 border border-dashed rounded-lg py-1.5 font-semibold">${showHiddenHist ? '🙈 Ẩn lại' : '👁 Hiện'} ${count} dòng đã ẩn (vẫn tính thống kê)</button>`;
+    }
+    function toggleHideHistory(sealIdx, histIdx, fromGlobal) {
+        const loc = locomotives[activeLocoIndex];
+        const seal = getSealArray(loc)[sealIdx];
+        const arr = getHistoryArray(seal);
+        const h = arr[histIdx];
+        if (!h) return;
+        if (!canModifyEntry(h)) { denyEntry(); return; }
+        if (h.hidden) delete h.hidden; else h.hidden = true;
+        seal.history = arr;
+        logAudit(h.hidden ? 'ẨN_LỊCH_SỬ' : 'BỎ_ẨN_LỊCH_SỬ', { locoNumber: loc.number, sealName: seal.name, date: h.date, newSeal: h.newSeal });
+        saveItem('loco', loc, null).then(() => {
+            if (fromGlobal) openGlobalHistoryModal(); else openHistoryModal(sealIdx);
+            showToast(h.hidden ? '🙈 Đã ẩn dòng lịch sử (vẫn tính thống kê).' : '👁 Đã bỏ ẩn.', 'success');
+        });
+    }
     function renderHistoryContainer(historyArr, containerEl, sealIdx) {
         containerEl.innerHTML = '';
         if (!historyArr || historyArr.length === 0) {
             containerEl.innerHTML = `<p class="text-center text-gray-400 py-6 text-xs">Chưa có lịch sử.</p>`;
         } else {
-            let parts = '';
+            const hiddenCount = historyArr.filter(x => x && x.hidden).length;
+            let parts = hiddenBar(hiddenCount, sealIdx);
             historyArr.forEach((h, hIdx) => {
+                if (h && h.hidden && !showHiddenHist) return;
                 let imagesHtml = '';
                 const imgs = getImagesArray(h);
                 if (imgs.length > 0) {
@@ -3511,11 +3548,12 @@
                 }
                 let cleanOld = (h.oldSeal || 'Không có').replace(/\s*\(Tạo mới\)/g, '');
                 parts += `
-                    <div class="bg-gray-50 p-3 rounded-xl border text-xs space-y-1.5 shadow-sm">
+                    <div class="bg-gray-50 p-3 rounded-xl border text-xs space-y-1.5 shadow-sm ${h.hidden ? 'opacity-60' : ''}">
                         <div class="flex justify-between items-center">
-                            <span class="font-bold bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded">📅 ${escText(h.date)}</span>
+                            <span class="font-bold bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded">📅 ${escText(h.date)}${h.hidden ? ' · đã ẩn' : ''}</span>
                             <div class="flex gap-1">
                                 ${canModifyEntry(h) ? `<button onclick="openEditHistoryModal(${sealIdx}, ${hIdx})" class="text-blue-600 bg-blue-50 px-2.5 py-1 rounded font-semibold">✏️ Sửa</button>
+                                <button onclick="toggleHideHistory(${sealIdx}, ${hIdx}, false)" class="text-gray-700 bg-gray-200 px-2.5 py-1 rounded font-semibold">${h.hidden ? '👁 Bỏ ẩn' : '🙈 Ẩn'}</button>
                                 <button onclick="promptDeleteHistory(${sealIdx}, ${hIdx})" class="text-red-600 bg-red-50 px-2.5 py-1 rounded font-bold">🗑️ Xóa</button>` : ''}
                             </div>
                         </div>
@@ -3535,7 +3573,7 @@
     function promptDeleteHistory(sealIdx, histIdx) {
         const _seal = getSealArray(locomotives[activeLocoIndex])[sealIdx];
         if (!canModifyEntry(getHistoryArray(_seal)[histIdx])) { denyEntry(); return; }
-        requestConfirm("Xóa bản ghi lịch sử này?\n(Có thể bấm “Hoàn tác” trong 10 giây.)", () => {
+        requestConfirm("Xóa bản ghi lịch sử này?\nLưu ý: số chì trong dòng này sẽ KHÔNG còn được tính vào Thống kê (chỉ nên xóa khi nhập nhầm; muốn ẩn cho gọn thì dùng nút Ẩn).\n(Có thể bấm “Hoàn tác” trong 10 giây.)", () => {
             let sealList = getSealArray(locomotives[activeLocoIndex]);
             let seal = sealList[sealIdx];
             let histArr = getHistoryArray(seal);
