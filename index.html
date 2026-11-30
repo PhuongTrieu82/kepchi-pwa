@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Quản Lý Kẹp Chì Đầu Máy v17.0</title>
+    <title>Quản Lý Kẹp Chì Đầu Máy v17.1</title>
     <meta name="author" content="Triệu Việt Phương">
     <meta name="copyright" content="© 2026 Triệu Việt Phương. All rights reserved.">
     <meta name="theme-color" content="#312e81">
@@ -14,7 +14,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="Kẹp Chì">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="application-version" content="17.0">
+    <meta name="application-version" content="17.1">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
@@ -101,8 +101,12 @@
                 page-break-inside: avoid !important;
                 break-inside: avoid !important;
             }
-            .sig-space {
+            #stationBbContentArea .sig-space {
                 height: 48px !important;
+            }
+            #bienBanContentArea .sig-space {
+                display: block;
+                height: var(--bb-sig-line, 60px) !important;
             }
             #bienBanPrintView.hidden, #stationBienBanPrintView.hidden {
                 display: none !important;
@@ -148,8 +152,13 @@
             font-weight: bold !important;
         }
         .bb-text-body p.bb-indent { text-indent: 1cm; }
-        .bb-text-body .sig-hint {
+        .bb-text-body .sig-role {
             font-size: calc(var(--bb-font-size, 14pt) * 0.86) !important;
+            font-weight: bold !important;
+            line-height: 1.3 !important;
+        }
+        .bb-text-body .sig-hint {
+            font-size: calc(var(--bb-font-size, 14pt) * 0.79) !important;
             font-weight: normal !important;
             font-style: italic !important;
         }
@@ -265,7 +274,7 @@
                 <span class="text-xl">🛡️</span>
                 <div>
                     <h1 class="text-sm md:text-lg font-bold leading-tight">QUẢN LÝ KẸP CHÌ ĐẦU MÁY</h1>
-                    <p class="text-[10px] text-indigo-200">v17.0 · <span id="syncStatus" class="font-semibold">...</span></p>
+                    <p class="text-[10px] text-indigo-200">v17.1 · <span id="syncStatus" class="font-semibold">...</span></p>
                 </div>
             </div>
             <div class="hidden md:flex items-center gap-1.5">
@@ -476,6 +485,7 @@
                         <tbody id="bbTableBody" class="bien-ban-font"></tbody>
                     </table>
 
+                    <p id="bbNguyenNhanWrap" class="mt-2 bien-ban-font bb-indent hidden"><strong>Nguyên nhân hư hỏng:</strong> <span id="bbOutNguyenNhan" class="bien-ban-font font-normal"></span></p>
                     <p class="mt-4 bien-ban-font bb-indent"><strong>Kết luận và biện pháp giải quyết:</strong> Các vị trí kẹp chì hệ thống nhiên liệu đã được kiểm tra, thay thế chì mới và niêm phong chặt chẽ đúng quy định kỹ thuật.</p>
                     <p class="bien-ban-font bb-indent mt-2">Biên bản lập xong đã đọc cho mọi người cùng nghe và thống nhất ký tên dưới đây./.</p>
                 </div>
@@ -495,7 +505,7 @@
     </main>
 
     <footer class="bg-white border-t py-3 text-center text-[11px] text-gray-500 mt-6 shadow-inner no-print">
-        <p>Hệ thống Quản lý Niêm Phong Kẹp Chì Đầu Máy (v17.0) | Bản quyền © 2026 thuộc về <strong class="text-indigo-900">Triệu Việt Phương</strong>. All rights reserved.</p>
+        <p>Hệ thống Quản lý Niêm Phong Kẹp Chì Đầu Máy (v17.1) | Bản quyền © 2026 thuộc về <strong class="text-indigo-900">Triệu Việt Phương</strong>. All rights reserved.</p>
     </footer>
 
     <div id="bienBanConfigModal" class="fixed inset-0 bg-black bg-opacity-70 hidden flex items-center justify-center p-3 z-[85]">
@@ -526,6 +536,17 @@
                 <div>
                     <label class="block text-xs font-semibold text-gray-700 mb-1">Địa điểm lập:</label>
                     <input type="text" id="cfgDiaDiem" value="kho PXVD4" class="w-full px-3 py-2 border rounded-lg text-xs">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">Nguyên nhân hư hỏng:</label>
+                    <select id="cfgNguyenNhanMau" onchange="if(this.value){document.getElementById('cfgNguyenNhan').value=this.value;this.value='';}" class="w-full px-3 py-2 border rounded-lg text-xs mb-1 bg-white">
+                        <option value="">— Chọn nhanh nguyên nhân thường gặp —</option>
+                        <option value="Chì bị đứt, gãy do tác động cơ học.">Chì bị đứt, gãy do tác động cơ học</option>
+                        <option value="Chì bị mờ, mất số seri không đọc được.">Chì bị mờ, mất số seri</option>
+                        <option value="Chì bị lỏng, không đảm bảo niêm phong.">Chì bị lỏng, không đảm bảo niêm phong</option>
+                        <option value="Chì bị hỏng khi kiểm tra, bảo dưỡng, sửa chữa hệ thống nhiên liệu.">Hỏng khi kiểm tra, bảo dưỡng, sửa chữa</option>
+                    </select>
+                    <textarea id="cfgNguyenNhan" rows="2" placeholder="Tự nhập nguyên nhân (để trống thì không in mục này)" class="w-full px-3 py-2 border rounded-lg text-xs"></textarea>
                 </div>
                 <div class="border-t pt-2">
                     <div class="flex justify-between items-center mb-2">
@@ -2830,6 +2851,7 @@
         setDateField('cfgNgay', getTodayDDMMYY());
         document.getElementById('cfgSoTau').value = '';
         document.getElementById('cfgDiaDiem').value = 'kho PXVD4';
+        document.getElementById('cfgNguyenNhan').value = '';
         const savedDiaDanh = localStorage.getItem(CONFIG.STORAGE_KEYS.DIA_DANH) || 'Vinh';
         document.getElementById('cfgDiaDanh').value = savedDiaDanh;
         renderParticipantsList(loadParticipants());
@@ -2988,6 +3010,9 @@
         document.getElementById('bbOutGio').innerText = timeParts[0] || '...';
         document.getElementById('bbOutPhut').innerText = timeParts[1] || '...';
         document.getElementById('bbOutDiaDiem').innerText = diaDiem;
+        const nguyenNhan = document.getElementById('cfgNguyenNhan').value.trim();
+        document.getElementById('bbOutNguyenNhan').innerText = nguyenNhan;
+        document.getElementById('bbNguyenNhanWrap').classList.toggle('hidden', !nguyenNhan);
         document.getElementById('bbOutTau').innerText = soTau;
         document.getElementById('bbOutDauMay').innerText = loc.number;
 
@@ -3060,7 +3085,7 @@
             <div class="bb-sig-grid">
                 ${participants.map(p => `
                     <div class="bien-ban-font">
-                        <p class="bien-ban-font" style="margin:0;">${roleLabels[p.role] || 'THÀNH VIÊN'}</p>
+                        <p class="sig-role bien-ban-font" style="margin:0;">${roleLabels[p.role] || 'THÀNH VIÊN'}</p>
                         <p class="sig-hint bien-ban-font" style="margin:0;">(Ký, ghi rõ họ tên)</p>
                         <span class="sig-space"></span>
                         <p class="sig-name bien-ban-font" style="margin:0;">${escText(p.name)}</p>
