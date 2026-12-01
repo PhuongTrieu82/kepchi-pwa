@@ -2,7 +2,7 @@
    Chỉ làm 2 việc: giữ bản sao giao diện (để mở được khi mất mạng) và giữ bản sao
    các thư viện Tailwind/Firebase. KHÔNG đụng tới dữ liệu: mọi kết nối Firebase
    Realtime Database, IndexedDB, localStorage đều đi thẳng như cũ. */
-const VERSION = 'v17.1';
+const VERSION = 'v17.2';
 const SHELL_CACHE = 'kepchi-shell-' + VERSION;
 const LIB_CACHE = 'kepchi-libs-v1';   // thư viện bên ngoài, giữ qua các phiên bản
 const SHELL = [

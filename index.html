@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Quản Lý Kẹp Chì Đầu Máy v17.1</title>
+    <title>Quản Lý Kẹp Chì Đầu Máy v17.2</title>
     <meta name="author" content="Triệu Việt Phương">
     <meta name="copyright" content="© 2026 Triệu Việt Phương. All rights reserved.">
     <meta name="theme-color" content="#312e81">
@@ -14,7 +14,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="Kẹp Chì">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="application-version" content="17.1">
+    <meta name="application-version" content="17.2">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
@@ -274,7 +274,7 @@
                 <span class="text-xl">🛡️</span>
                 <div>
                     <h1 class="text-sm md:text-lg font-bold leading-tight">QUẢN LÝ KẸP CHÌ ĐẦU MÁY</h1>
-                    <p class="text-[10px] text-indigo-200">v17.1 · <span id="syncStatus" class="font-semibold">...</span></p>
+                    <p class="text-[10px] text-indigo-200">v17.2 · <span id="syncStatus" class="font-semibold">...</span></p>
                 </div>
             </div>
             <div class="hidden md:flex items-center gap-1.5">
@@ -505,7 +505,7 @@
     </main>
 
     <footer class="bg-white border-t py-3 text-center text-[11px] text-gray-500 mt-6 shadow-inner no-print">
-        <p>Hệ thống Quản lý Niêm Phong Kẹp Chì Đầu Máy (v17.1) | Bản quyền © 2026 thuộc về <strong class="text-indigo-900">Triệu Việt Phương</strong>. All rights reserved.</p>
+        <p>Hệ thống Quản lý Niêm Phong Kẹp Chì Đầu Máy (v17.2) | Bản quyền © 2026 thuộc về <strong class="text-indigo-900">Triệu Việt Phương</strong>. All rights reserved.</p>
     </footer>
 
     <div id="bienBanConfigModal" class="fixed inset-0 bg-black bg-opacity-70 hidden flex items-center justify-center p-3 z-[85]">
@@ -843,8 +843,9 @@
                 🔍 Tính toán số lượng
             </button>
             <div id="statsResultArea" class="bg-indigo-50 p-3 rounded-lg border border-indigo-200 text-center hidden">
-                <p class="text-xs text-indigo-900 font-medium">Tổng số lượng chiếc chì thực tế đã sử dụng:</p>
+                <p class="text-xs text-indigo-900 font-medium">Tổng số chì đã sử dụng (đầu máy + trạm / Phòng AT):</p>
                 <h4 id="statsTotalNumber" class="text-3xl font-extrabold text-indigo-700 my-1">0</h4>
+                <p id="statsBreakdown" class="text-[11px] text-indigo-800"></p>
             </div>
             <div class="border-t mt-4 pt-3">
                 <p class="text-xs font-bold text-indigo-900 mb-2">🔢 Hoặc thống kê theo dãy số chì (một đợt nhập chì)</p>
@@ -3769,23 +3770,37 @@
         const toDate = parseDate(getDateField('statsToDate'));
         if (!fromDate || !toDate) { showToast('⚠️ Định dạng ngày không hợp lệ!', 'warn'); return; }
         let totalCount = 0;
+        const locoCodes = new Set();   // để không đếm trùng với chì đã cấp cho trạm
         locomotives.forEach(loc => {
             getSealArray(loc).forEach(seal => {
                 getHistoryArray(seal).forEach(h => {
                     const hDate = parseDate(h.date);
                     if (hDate && hDate >= fromDate && hDate <= toDate) {
                         const matched = String(h.newSeal || '').match(CONFIG.SEAL_EXTRACT_REGEX);
-                        if (matched) totalCount += matched.length;
+                        if (matched) { totalCount += matched.length; matched.forEach(c => locoCodes.add(c)); }
                     }
                 });
                 // chì đã bị gỡ khỏi lịch sử khi tháo/thay vẫn tính theo ngày lắp
                 const usedLog = Array.isArray(seal.usedLog) ? seal.usedLog : (seal.usedLog ? Object.values(seal.usedLog) : []);
                 usedLog.forEach(u => {
                     const uDate = parseDate(u && u.date || '');
-                    if (uDate && uDate >= fromDate && uDate <= toDate) totalCount++;
+                    if (uDate && uDate >= fromDate && uDate <= toDate) { totalCount++; if (u && u.code) locoCodes.add(String(u.code)); }
                 });
             });
         });
+        const locoOnly = totalCount;
+        // chì đã xuất cho các trạm và Phòng An toàn cũng tính là đã sử dụng
+        const stationCodes = new Set();
+        stationIssues.forEach(it => {
+            const d = parseDate(it && it.ngay || '');
+            if (!d || d < fromDate || d > toDate) return;
+            const arr = Array.isArray(it.seals) ? it.seals : (it.seals ? Object.values(it.seals) : []);
+            arr.forEach(c => { c = String(c); if (!locoCodes.has(c)) stationCodes.add(c); });
+        });
+        totalCount += stationCodes.size;
+        document.getElementById('statsBreakdown').innerHTML = stationCodes.size
+            ? `Lắp trên đầu máy: <b>${locoOnly}</b> · Cấp cho trạm / Phòng AT: <b>${stationCodes.size}</b>`
+            : '';
         document.getElementById('statsTotalNumber').innerText = totalCount;
         document.getElementById('statsResultArea').classList.remove('hidden');
     }
@@ -3800,15 +3815,21 @@
         const total = hi - lo + 1;
         if (total > 20000) { showToast('⚠️ Dãy quá dài (tối đa 20.000 số).', 'warn'); return; }
         const used = new Map();   // mã -> {loco, pos, date}
-        const note = (code, loco, pos, date) => {
+        const note = (code, loco, pos, date, station) => {
             const n = parseInt(code, 10);
-            if (n >= lo && n <= hi && !used.has(code)) used.set(code, { loco, pos, date: date || '' });
+            if (n >= lo && n <= hi && !used.has(code)) used.set(code, { loco, pos, date: date || '', station: !!station });
         };
         locomotives.forEach(loc => getSealArray(loc).forEach(seal => {
             getHistoryArray(seal).forEach(h => (String(h.newSeal || '').match(CONFIG.SEAL_EXTRACT_REGEX) || []).forEach(c => note(c, loc.number, seal.name, h.date)));
             const ul = Array.isArray(seal.usedLog) ? seal.usedLog : (seal.usedLog ? Object.values(seal.usedLog) : []);
             ul.forEach(u => { if (u && u.code) note(String(u.code), loc.number, seal.name, u.date); });
         }));
+        // chì đã xuất cho trạm / Phòng An toàn (chỉ ghi nhận nếu chưa thấy trên đầu máy)
+        stationIssues.forEach(it => {
+            const arr = Array.isArray(it && it.seals) ? it.seals : (it && it.seals ? Object.values(it.seals) : []);
+            arr.forEach(c => note(String(c), '', it.receiverUnit || '', it.ngay, true));
+        });
+        const stationUsed = [...used.values()].filter(v => v.station).length;
         const pad = n => String(n).padStart(6, '0');
         const unusedList = [];
         for (let n = lo; n <= hi; n++) { if (!used.has(pad(n))) unusedList.push(pad(n)); }
@@ -3818,6 +3839,7 @@
         box.innerHTML = `
             <p class="text-center font-bold mb-1">Dãy ${pad(lo)} → ${pad(hi)} (${total} số)</p>
             <p class="text-center text-2xl font-extrabold text-emerald-700">Đã dùng ${usedCodes.length} <span class="text-sm font-bold text-gray-600">· còn lại ${unusedList.length}</span></p>
+            <p class="text-center text-[11px] text-emerald-800">Lắp trên đầu máy: <b>${usedCodes.length - stationUsed}</b> · Cấp cho trạm / Phòng AT: <b>${stationUsed}</b></p>
             <details class="mt-2"><summary class="cursor-pointer font-semibold">Chì đã dùng (${usedCodes.length})</summary>
                 <div class="mt-1">${usedCodes.length ? chips(usedCodes, 'bg-white border-emerald-300 text-emerald-800') : '<i class="text-gray-500">Chưa có số nào.</i>'}</div></details>
             <details class="mt-1"><summary class="cursor-pointer font-semibold">Chì chưa dùng (${unusedList.length})</summary>

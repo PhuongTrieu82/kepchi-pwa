@@ -1,0 +1,57 @@
+CÁCH CHẠY BẢN PWA (v17.2)
+
+1. Đưa cả thư mục này (index.html, sw.js, manifest.webmanifest và 6 tệp icon .png, tất cả để cùng một thư mục, không có thư mục con) lên một nơi có HTTPS:
+   - Firebase Hosting:  firebase init hosting  (thư mục public = thư mục này) rồi  firebase deploy
+   - hoặc GitHub Pages (bật Pages cho nhánh chứa các tệp này).
+2. Mở địa chỉ đó bằng Chrome hoặc Edge, đợi tải xong lần đầu (cần mạng để lưu thư viện).
+3. Bấm nút "📲 Cài app" trên thanh trên cùng (hoặc biểu tượng cài đặt ở thanh địa chỉ).
+
+TRƯỚC KHI CHUYỂN TỪ FILE .html CŨ SANG ĐỊA CHỈ MỚI:
+   Dữ liệu ngoại tuyến gắn với địa chỉ nên không tự sang. Ở bản cũ bấm xuất JSON (có ảnh),
+   rồi ở bản mới dùng nhập JSON. Nếu máy đã đồng bộ lên Firebase thì bấm Đồng bộ cũng lấy lại được.
+
+KIỂM TRA SAU KHI CÀI: tắt mạng, mở lại app, xem còn mở được và còn dữ liệu không; thử In biên bản.
+
+
+=====================================================================
+ĐĂNG NHẬP & PHÂN QUYỀN (v17.2)
+=====================================================================
+QUYỀN HẠN
+- Admin: sửa/xóa mọi thứ (đầu máy, vị trí, số chì, lịch sử, phiếu, sao lưu).
+- Người nhập liệu: thêm đầu máy, thêm chì, tạo phiếu. Chỉ được thay/tháo/sửa/xóa số chì
+  (và bản ghi lịch sử, phiếu) do CHÍNH MÌNH thêm trong vòng 30 phút. Mục khác bị khóa (🔒).
+- Xóa luôn có hộp hỏi xác nhận (Enter = đồng ý, Esc = hủy) và nút Hoàn tác 10 giây. Không còn mật khẩu 1279.
+- Dữ liệu cũ (trước v16.8) chưa có người thêm nên chỉ admin sửa/xóa được.
+
+CÁCH BẬT (làm một lần)
+1. Firebase Console > Authentication > Get started > Sign-in method > bật "Email/Password".
+2. Authentication > Users > Add user: tạo tài khoản cho bạn (admin) và cho người nhập liệu.
+   (Tắt đăng ký tự do: app không có nút đăng ký, người lạ không tự tạo được tài khoản.)
+3. Project settings (bánh răng) > Your apps > thêm Web app (nếu chưa có) > copy "apiKey".
+4. Mở index.html, tìm "FIREBASE_CONFIG":
+   - thay DÁN_API_KEY_VÀO_ĐÂY bằng apiKey vừa copy;
+   - kiểm tra authDomain, projectId đúng với dự án (Project settings > General);
+   - tìm "ADMIN_EMAILS" và thay bằng email admin (viết thường).
+5. Realtime Database > Rules: dán nội dung file firebase-rules.json, thay
+   'uyphong2011@gmail.com' bằng email admin (viết thường, 2 chỗ), rồi Publish.
+6. Đưa bản mới lên hosting, mở app, đăng nhập. Lần đầu cần có mạng; sau đó app tự nhớ tài khoản.
+
+LƯU Ý
+- Chưa điền apiKey thì app chạy như cũ (một người dùng, đủ quyền) và có nhắc ở mục Tài khoản.
+- Rules bảo đảm: phải đăng nhập mới đọc/ghi được; chỉ admin xóa được cả đầu máy; nhật ký chỉ ghi thêm.
+  Quy tắc "30 phút / chỉ chì của mình" do app kiểm tra, nên người rành kỹ thuật dùng công cụ
+  của trình duyệt vẫn có thể vượt qua. Với nhóm nhỏ tin cậy thì đủ dùng.
+- Bấm "👤 Tài khoản" để xem quyền hiện tại và Đăng xuất.
+
+
+=====================================================================
+GIAO DIỆN MỚI (v17.2)
+=====================================================================
+- Màn đầu máy: chạm vào số chì để chọn (được nhiều con, không cần liền số) rồi bấm Thay hoặc Tháo;
+  các con đã chọn được tích sẵn trong form. Vị trí gom theo Lớp 1 / Lớp 2, bấm tiêu đề để thu gọn;
+  có ô lọc theo tên vị trí hoặc số chì.
+- Thẻ đầu máy: số chì đang dùng, ngày thay gần nhất, cảnh báo viền vàng khi có vị trí chưa có chì.
+- "🔎 Tra chì": nhập từ 3 chữ số để xem con chì đó đang ở đâu và toàn bộ lịch sử lắp/tháo.
+- Điện thoại: thanh điều hướng dưới màn hình (Đầu máy, Tra chì, Cấp phát, Thống kê, Khác).
+- Góc trên có trạng thái đồng bộ (Đã đồng bộ / đang gửi / ngoại tuyến).
+- Khi có bản mới, app hiện thông báo "Tải lại" ở cuối màn hình.
