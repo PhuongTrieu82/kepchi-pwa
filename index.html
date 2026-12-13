@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Quản Lý Kẹp Chì Đầu Máy v17.3</title>
+    <title>Quản Lý Kẹp Chì Đầu Máy v17.4</title>
     <meta name="author" content="Triệu Việt Phương">
     <meta name="copyright" content="© 2026 Triệu Việt Phương. All rights reserved.">
     <meta name="theme-color" content="#312e81">
@@ -14,7 +14,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="Kẹp Chì">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="application-version" content="17.3">
+    <meta name="application-version" content="17.4">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
@@ -274,7 +274,7 @@
                 <span class="text-xl">🛡️</span>
                 <div>
                     <h1 class="text-sm md:text-lg font-bold leading-tight">QUẢN LÝ KẸP CHÌ ĐẦU MÁY</h1>
-                    <p class="text-[10px] text-indigo-200">v17.3 · <span id="syncStatus" class="font-semibold">...</span></p>
+                    <p class="text-[10px] text-indigo-200">v17.4 · <span id="syncStatus" class="font-semibold">...</span></p>
                 </div>
             </div>
             <div class="hidden md:flex items-center gap-1.5">
@@ -505,7 +505,7 @@
     </main>
 
     <footer class="bg-white border-t py-3 text-center text-[11px] text-gray-500 mt-6 shadow-inner no-print">
-        <p>Hệ thống Quản lý Niêm Phong Kẹp Chì Đầu Máy (v17.3) | Bản quyền © 2026 thuộc về <strong class="text-indigo-900">Triệu Việt Phương</strong>. All rights reserved.</p>
+        <p>Hệ thống Quản lý Niêm Phong Kẹp Chì Đầu Máy (v17.4) | Bản quyền © 2026 thuộc về <strong class="text-indigo-900">Triệu Việt Phương</strong>. All rights reserved.</p>
     </footer>
 
     <datalist id="roleSuggestList">
@@ -852,6 +852,7 @@
                 <p class="text-xs text-indigo-900 font-medium">Tổng số chì đã sử dụng (đầu máy + trạm / Phòng AT):</p>
                 <h4 id="statsTotalNumber" class="text-3xl font-extrabold text-indigo-700 my-1">0</h4>
                 <p id="statsBreakdown" class="text-[11px] text-indigo-800"></p>
+                <button onclick="exportStatsExcel('date')" class="mt-2 w-full bg-white border border-indigo-300 text-indigo-800 py-1.5 rounded text-xs font-bold">📊 Xuất Excel</button>
             </div>
             <div class="border-t mt-4 pt-3">
                 <p class="text-xs font-bold text-indigo-900 mb-2">🔢 Hoặc thống kê theo dãy số chì (một đợt nhập chì)</p>
@@ -3846,7 +3847,8 @@
             <details class="mt-2"><summary class="cursor-pointer font-semibold">Chì đã dùng (${usedCodes.length})</summary>
                 <div class="mt-1">${usedCodes.length ? chips(usedCodes, 'bg-white border-emerald-300 text-emerald-800') : '<i class="text-gray-500">Chưa có số nào.</i>'}</div></details>
             <details class="mt-1"><summary class="cursor-pointer font-semibold">Chì chưa dùng (${unusedList.length})</summary>
-                <div class="mt-1">${unusedList.length ? chips(unusedList, 'bg-white border-gray-300 text-gray-700') : '<i class="text-gray-500">Đã dùng hết.</i>'}</div></details>`;
+                <div class="mt-1">${unusedList.length ? chips(unusedList, 'bg-white border-gray-300 text-gray-700') : '<i class="text-gray-500">Đã dùng hết.</i>'}</div></details>
+            <button onclick="exportStatsExcel('range')" class="mt-2 w-full bg-white border border-emerald-400 text-emerald-800 py-1.5 rounded text-xs font-bold">📊 Xuất Excel</button>`;
         box.classList.remove('hidden');
     }
 
@@ -3939,6 +3941,35 @@
     }
     function xmlEsc(t) { return String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 
+    function xlsxBuild(rows, merges, widths, sheetName) {
+            const sheetRows = rows.map((row, ri) => {
+                const n = ri + 1;
+                const cells = row.cells.map((v, ci) => {
+                    const ref = String.fromCharCode(65 + ci) + n, st = row.style[ci];
+                    if (v === '' || v === null) return `<c r="${ref}" s="${st}"/>`;
+                    if (typeof v === 'number') return `<c r="${ref}" s="${st}"><v>${v}</v></c>`;
+                    return `<c r="${ref}" s="${st}" t="inlineStr"><is><t xml:space="preserve">${xmlEsc(v)}</t></is></c>`;
+                }).join('');
+                return `<row r="${n}"${row.ht ? ` ht="${row.ht}" customHeight="1"` : ''}>${cells}</row>`;
+            }).join('');
+
+            const sheet = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0" showGridLines="0"/></sheetViews><sheetFormatPr defaultRowHeight="18"/><cols>${widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${sheetRows}</sheetData><mergeCells count="${merges.length}">${merges.map(m => `<mergeCell ref="${m}"/>`).join('')}</mergeCells><pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="portrait" fitToWidth="1" fitToHeight="0"/></worksheet>`;
+
+            const bd = '<border><left style="thin"><color rgb="FF9CA3AF"/></left><right style="thin"><color rgb="FF9CA3AF"/></right><top style="thin"><color rgb="FF9CA3AF"/></top><bottom style="thin"><color rgb="FF9CA3AF"/></bottom><diagonal/></border>';
+            const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="5"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="16"/><color rgb="FF1E3A8A"/><name val="Calibri"/></font><font><b/><sz val="12"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><i/><sz val="10"/><color rgb="FF6B7280"/><name val="Calibri"/></font></fonts><fills count="5"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1E3A8A"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE5E7EB"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFEEF2FF"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border>${bd}</borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="10"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf><xf numFmtId="49" fontId="4" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf><xf numFmtId="0" fontId="2" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center" indent="1"/></xf><xf numFmtId="0" fontId="3" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf><xf numFmtId="49" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center" wrapText="1" indent="1"/></xf><xf numFmtId="0" fontId="3" fillId="4" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center" indent="1"/></xf><xf numFmtId="0" fontId="3" fillId="4" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center" indent="1"/></xf><xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+
+            return xlsxZip([
+                { name: '[Content_Types].xml', content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>' },
+                { name: '_rels/.rels', content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>' },
+                { name: 'xl/workbook.xml', content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="${xmlEsc(sheetName)}" sheetId="1" r:id="rId1"/></sheets></workbook>` },
+                { name: 'xl/_rels/workbook.xml.rels', content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>' },
+                { name: 'xl/styles.xml', content: styles },
+                { name: 'xl/worksheets/sheet1.xml', content: sheet }
+            ]);
+    }
+
     function exportSealsExcel() {
         try {
             const locosWithSeals = [];
@@ -3955,7 +3986,6 @@
 
             // style: 1 tiêu đề, 2 ghi chú, 3 thanh đầu máy, 4 tiêu đề cột, 5 ô giữa, 6 ô trái, 7 nhãn tổng, 8 giá trị tổng, 9 chữ đậm
             const rows = [], merges = [];
-            const COLS = ['A', 'B', 'C'];
             const addRow = (cells, style, ht) => { rows.push({ cells, style, ht }); return rows.length; };
             let grandTotal = 0; locosWithSeals.forEach(l => { grandTotal += l.totalSeals; });
             let r = addRow(['DANH SÁCH KẸP CHÌ ĐANG SỬ DỤNG', '', ''], [1, 1, 1], 30); merges.push(`A${r}:C${r}`);
@@ -3974,32 +4004,7 @@
                 if (idx < locosWithSeals.length - 1) { addRow(['', '', ''], [0, 0, 0]); addRow(['', '', ''], [0, 0, 0]); }
             });
 
-            const sheetRows = rows.map((row, ri) => {
-                const n = ri + 1;
-                const cells = row.cells.map((v, ci) => {
-                    const ref = COLS[ci] + n, st = row.style[ci];
-                    if (v === '' || v === null) return `<c r="${ref}" s="${st}"/>`;
-                    if (typeof v === 'number') return `<c r="${ref}" s="${st}"><v>${v}</v></c>`;
-                    return `<c r="${ref}" s="${st}" t="inlineStr"><is><t xml:space="preserve">${xmlEsc(v)}</t></is></c>`;
-                }).join('');
-                return `<row r="${n}"${row.ht ? ` ht="${row.ht}" customHeight="1"` : ''}>${cells}</row>`;
-            }).join('');
-
-            const sheet = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0" showGridLines="0"/></sheetViews><sheetFormatPr defaultRowHeight="18"/><cols><col min="1" max="1" width="7" customWidth="1"/><col min="2" max="2" width="38" customWidth="1"/><col min="3" max="3" width="46" customWidth="1"/></cols><sheetData>${sheetRows}</sheetData><mergeCells count="${merges.length}">${merges.map(m => `<mergeCell ref="${m}"/>`).join('')}</mergeCells><pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="portrait" fitToWidth="1" fitToHeight="0"/></worksheet>`;
-
-            const bd = '<border><left style="thin"><color rgb="FF9CA3AF"/></left><right style="thin"><color rgb="FF9CA3AF"/></right><top style="thin"><color rgb="FF9CA3AF"/></top><bottom style="thin"><color rgb="FF9CA3AF"/></bottom><diagonal/></border>';
-            const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="5"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="16"/><color rgb="FF1E3A8A"/><name val="Calibri"/></font><font><b/><sz val="12"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><i/><sz val="10"/><color rgb="FF6B7280"/><name val="Calibri"/></font></fonts><fills count="5"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1E3A8A"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE5E7EB"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFEEF2FF"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border>${bd}</borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="10"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf><xf numFmtId="49" fontId="4" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf><xf numFmtId="0" fontId="2" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center" indent="1"/></xf><xf numFmtId="0" fontId="3" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf><xf numFmtId="49" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center" wrapText="1" indent="1"/></xf><xf numFmtId="0" fontId="3" fillId="4" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center" indent="1"/></xf><xf numFmtId="0" fontId="3" fillId="4" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center" indent="1"/></xf><xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
-
-            const blob = xlsxZip([
-                { name: '[Content_Types].xml', content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>' },
-                { name: '_rels/.rels', content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>' },
-                { name: 'xl/workbook.xml', content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Danh sách chì" sheetId="1" r:id="rId1"/></sheets></workbook>' },
-                { name: 'xl/_rels/workbook.xml.rels', content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>' },
-                { name: 'xl/styles.xml', content: styles },
-                { name: 'xl/worksheets/sheet1.xml', content: sheet }
-            ]);
+            const blob = xlsxBuild(rows, merges, [7, 38, 46], 'Danh sách chì');
             const a = document.createElement('a');
             a.href = URL.createObjectURL(blob);
             a.download = 'DS_Chi_' + getTodayDDMMYY().replace(/\//g, '-') + '.xlsx';
@@ -4012,6 +4017,152 @@
             console.error(err);
             showToast('❌ Lỗi xuất Excel: ' + err.message, 'error');
         }
+    }
+
+
+    // ---- Thu thập chi tiết cho báo cáo Excel (cùng cách đếm với màn hình Thống kê) ----
+    function collectDateRecords(fromDate, toDate) {
+        const recs = [], locoCodes = new Set();
+        locomotives.forEach(loc => getSealArray(loc).forEach(seal => {
+            getHistoryArray(seal).forEach(h => {
+                const d = parseDate(h.date);
+                if (!d || d < fromDate || d > toDate) return;
+                (String(h.newSeal || '').match(CONFIG.SEAL_EXTRACT_REGEX) || []).forEach(c => {
+                    recs.push({ code: c, date: h.date, d, unit: String(loc.number), pos: seal.name, type: 'Lắp đầu máy' }); locoCodes.add(c);
+                });
+            });
+            const ul = Array.isArray(seal.usedLog) ? seal.usedLog : (seal.usedLog ? Object.values(seal.usedLog) : []);
+            ul.forEach(u => {
+                const d = parseDate(u && u.date || '');
+                if (!d || d < fromDate || d > toDate) return;
+                recs.push({ code: String(u.code || ''), date: u.date, d, unit: String(loc.number), pos: seal.name, type: 'Lắp đầu máy' });
+                if (u.code) locoCodes.add(String(u.code));
+            });
+        }));
+        stationIssues.forEach(it => {
+            const d = parseDate(it && it.ngay || '');
+            if (!d || d < fromDate || d > toDate) return;
+            const arr = Array.isArray(it.seals) ? it.seals : (it.seals ? Object.values(it.seals) : []);
+            arr.forEach(c => { c = String(c); if (!locoCodes.has(c)) recs.push({ code: c, date: it.ngay, d, unit: it.receiverUnit || 'Trạm / Phòng AT', pos: it.soHieu ? 'Phiếu ' + it.soHieu : '', type: 'Cấp trạm / Phòng AT' }); });
+        });
+        recs.sort((x, y) => (x.d - y.d) || x.code.localeCompare(y.code));
+        return recs;
+    }
+    function collectRangeRecords(lo, hi) {
+        const map = new Map();
+        const note = (code, unit, pos, date, type) => {
+            const n = parseInt(code, 10);
+            if (n >= lo && n <= hi && !map.has(code)) map.set(code, { code, date: date || '', d: parseDate(date || '') || new Date(0), unit, pos, type });
+        };
+        locomotives.forEach(loc => getSealArray(loc).forEach(seal => {
+            getHistoryArray(seal).forEach(h => (String(h.newSeal || '').match(CONFIG.SEAL_EXTRACT_REGEX) || []).forEach(c => note(c, String(loc.number), seal.name, h.date, 'Lắp đầu máy')));
+            const ul = Array.isArray(seal.usedLog) ? seal.usedLog : (seal.usedLog ? Object.values(seal.usedLog) : []);
+            ul.forEach(u => { if (u && u.code) note(String(u.code), String(loc.number), seal.name, u.date, 'Lắp đầu máy'); });
+        }));
+        stationIssues.forEach(it => {
+            const arr = Array.isArray(it && it.seals) ? it.seals : (it && it.seals ? Object.values(it.seals) : []);
+            arr.forEach(c => note(String(c), it.receiverUnit || 'Trạm / Phòng AT', it.soHieu ? 'Phiếu ' + it.soHieu : '', it.ngay, 'Cấp trạm / Phòng AT'));
+        });
+        const recs = [...map.values()].sort((x, y) => x.code.localeCompare(y.code));
+        const unused = [];
+        for (let n = lo; n <= hi; n++) { const c = String(n).padStart(6, '0'); if (!map.has(c)) unused.push(c); }
+        return { recs, unused };
+    }
+
+    function exportStatsExcel(mode) {
+        try {
+            const rows = [], merges = [];
+            const W = 6;   // số cột
+            const blank = () => ['', '', '', '', '', ''];
+            const full = (txt, st, ht) => { const c = blank(); c[0] = txt; rows.push({ cells: c, style: Array(W).fill(st), ht }); merges.push(`A${rows.length}:F${rows.length}`); };
+            const gap = () => rows.push({ cells: blank(), style: Array(W).fill(0) });
+            const kv = (label, value) => {   // nhãn (A:C) + giá trị (D:F)
+                const c = blank(); c[0] = label; c[3] = value;
+                rows.push({ cells: c, style: [7, 7, 7, 8, 8, 8], ht: 21 });
+                merges.push(`A${rows.length}:C${rows.length}`, `D${rows.length}:F${rows.length}`);
+            };
+            let recs, title, periodTxt, unusedList = null, totalInfo = [];
+            if (mode === 'date') {
+                const f = getDateField('statsFromDate'), t = getDateField('statsToDate');
+                const fromDate = parseDate(f), toDate = parseDate(t);
+                if (!fromDate || !toDate) { showToast('⚠️ Định dạng ngày không hợp lệ!', 'warn'); return; }
+                recs = collectDateRecords(fromDate, toDate);
+                title = 'THỐNG KÊ CHÌ ĐÃ SỬ DỤNG';
+                periodTxt = `Từ ngày ${f} đến ngày ${t}`;
+            } else {
+                const a = document.getElementById('statsSealFrom').value.trim(), b = document.getElementById('statsSealTo').value.trim();
+                if (!/^\d{1,6}$/.test(a) || !/^\d{1,6}$/.test(b)) { showToast('⚠️ Nhập số chì gồm tối đa 6 chữ số ở cả hai ô!', 'warn'); return; }
+                let lo = parseInt(a, 10), hi = parseInt(b, 10); if (lo > hi) { const x = lo; lo = hi; hi = x; }
+                if (hi - lo + 1 > 20000) { showToast('⚠️ Dãy quá dài (tối đa 20.000 số).', 'warn'); return; }
+                const r = collectRangeRecords(lo, hi);
+                recs = r.recs; unusedList = r.unused;
+                const pad = n => String(n).padStart(6, '0');
+                title = 'THỐNG KÊ CHÌ THEO DÃY SỐ';
+                periodTxt = `Dãy ${pad(lo)} → ${pad(hi)} (${hi - lo + 1} số)`;
+            }
+            const nLoco = recs.filter(x => x.type === 'Lắp đầu máy').length;
+            const nStation = recs.length - nLoco;
+            full(title, 1, 30);
+            full(periodTxt, 9, 22);
+            full(`Xuất ngày: ${getTodayDDMMYY()}`, 2);
+            gap();
+            kv('Tổng số chì đã sử dụng', recs.length);
+            kv('Lắp trên đầu máy', nLoco);
+            kv('Cấp cho trạm / Phòng AT', nStation);
+            if (unusedList) kv('Còn lại (chưa dùng)', unusedList.length);
+            gap();
+
+            // bảng 1: theo đầu máy / đơn vị
+            const byUnit = new Map();
+            recs.forEach(x => { const k = x.unit; const o = byUnit.get(k) || { n: 0, type: x.type }; o.n++; byUnit.set(k, o); });
+            full('TỔNG HỢP THEO ĐẦU MÁY / ĐƠN VỊ NHẬN', 3, 24);
+            const hu = blank(); hu[0] = 'STT'; hu[1] = 'Đầu máy / Đơn vị'; hu[4] = 'Loại'; hu[5] = 'Số chì';
+            rows.push({ cells: hu, style: Array(W).fill(4), ht: 22 }); merges.push(`B${rows.length}:D${rows.length}`);
+            [...byUnit.entries()].sort((x, y) => y[1].n - x[1].n || x[0].localeCompare(y[0])).forEach(([k, o], i) => {
+                const c = blank(); c[0] = i + 1; c[1] = k; c[4] = o.type; c[5] = o.n;
+                rows.push({ cells: c, style: [5, 6, 6, 6, 5, 5], ht: 20 }); merges.push(`B${rows.length}:D${rows.length}`);
+            });
+            gap();
+
+            // bảng 2 (chỉ theo ngày): tổng hợp theo ngày
+            if (mode === 'date') {
+                full('TỔNG HỢP THEO NGÀY', 3, 24);
+                const hd = blank(); hd[0] = 'STT'; hd[1] = 'Ngày'; hd[5] = 'Số chì';
+                rows.push({ cells: hd, style: Array(W).fill(4), ht: 22 }); merges.push(`B${rows.length}:E${rows.length}`);
+                const byDate = new Map();
+                recs.forEach(x => byDate.set(x.date, (byDate.get(x.date) || 0) + 1));
+                [...byDate.entries()].forEach(([d, n], i) => {
+                    const c = blank(); c[0] = i + 1; c[1] = d; c[5] = n;
+                    rows.push({ cells: c, style: [5, 5, 5, 5, 5, 5], ht: 20 }); merges.push(`B${rows.length}:E${rows.length}`);
+                });
+                gap();
+            }
+
+            // bảng 3: chi tiết từng số chì
+            full(`CHI TIẾT ${recs.length} SỐ CHÌ ĐÃ SỬ DỤNG`, 3, 24);
+            rows.push({ cells: ['STT', 'Số chì', 'Ngày', 'Đầu máy / Đơn vị', 'Vị trí / Phiếu', 'Loại'], style: Array(W).fill(4), ht: 22 });
+            recs.forEach((x, i) => rows.push({ cells: [i + 1, x.code, x.date, x.unit, x.pos, x.type], style: [5, 5, 5, 6, 6, 6], ht: x.pos && x.pos.length > 30 ? 36 : 20 }));
+            if (recs.length === 0) { const c = blank(); c[0] = 'Không có số chì nào trong phạm vi đã chọn.'; rows.push({ cells: c, style: Array(W).fill(6) }); merges.push(`A${rows.length}:F${rows.length}`); }
+
+            // chì chưa dùng (theo dãy)
+            if (unusedList) {
+                gap();
+                full(`CHÌ CHƯA DÙNG (${unusedList.length} số)`, 3, 24);
+                if (unusedList.length === 0) { const c = blank(); c[0] = 'Đã dùng hết.'; rows.push({ cells: c, style: Array(W).fill(6) }); merges.push(`A${rows.length}:F${rows.length}`); }
+                for (let i = 0; i < unusedList.length; i += 8) {
+                    const c = blank(); c[0] = unusedList.slice(i, i + 8).join('   ');
+                    rows.push({ cells: c, style: Array(W).fill(6), ht: 20 }); merges.push(`A${rows.length}:F${rows.length}`);
+                }
+            }
+
+            const blob = xlsxBuild(rows, merges, [7, 14, 13, 22, 34, 24], 'Thống kê');
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = (mode === 'date' ? 'ThongKe_Chi_Ngay_' : 'ThongKe_Chi_Day_') + getTodayDDMMYY().replace(/\//g, '-') + '.xlsx';
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+            showToast('📊 Đã tải file Excel thống kê về máy!', 'success');
+        } catch (err) { console.error(err); showToast('❌ Lỗi xuất Excel: ' + err.message, 'error'); }
     }
 
     const SPACING_DEFAULTS = { line: 1.5, row: 6, para: 8, sig: 60, sigPad: 0 };
