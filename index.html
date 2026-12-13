@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Quản Lý Kẹp Chì Đầu Máy v17.2</title>
+    <title>Quản Lý Kẹp Chì Đầu Máy v17.3</title>
     <meta name="author" content="Triệu Việt Phương">
     <meta name="copyright" content="© 2026 Triệu Việt Phương. All rights reserved.">
     <meta name="theme-color" content="#312e81">
@@ -14,7 +14,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="Kẹp Chì">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="application-version" content="17.2">
+    <meta name="application-version" content="17.3">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
@@ -274,7 +274,7 @@
                 <span class="text-xl">🛡️</span>
                 <div>
                     <h1 class="text-sm md:text-lg font-bold leading-tight">QUẢN LÝ KẸP CHÌ ĐẦU MÁY</h1>
-                    <p class="text-[10px] text-indigo-200">v17.2 · <span id="syncStatus" class="font-semibold">...</span></p>
+                    <p class="text-[10px] text-indigo-200">v17.3 · <span id="syncStatus" class="font-semibold">...</span></p>
                 </div>
             </div>
             <div class="hidden md:flex items-center gap-1.5">
@@ -299,8 +299,8 @@
                     </button>
                 </div>
                 <div class="hidden md:flex gap-2">
-                    <button onclick="exportSealsCSV()" class="bg-cyan-700 hover:bg-cyan-800 text-white px-3.5 py-2 rounded-lg text-xs font-bold shadow flex items-center gap-1">
-                        📊 Xuất CSV
+                    <button onclick="exportSealsExcel()" class="bg-cyan-700 hover:bg-cyan-800 text-white px-3.5 py-2 rounded-lg text-xs font-bold shadow flex items-center gap-1">
+                        📊 Xuất Excel
                     </button>
                     <button onclick="openBackupModal()" class="bg-indigo-700 hover:bg-indigo-800 text-white px-3.5 py-2 rounded-lg text-xs font-bold shadow flex items-center gap-1">
                         💾 Sao lưu / Khôi phục
@@ -505,8 +505,14 @@
     </main>
 
     <footer class="bg-white border-t py-3 text-center text-[11px] text-gray-500 mt-6 shadow-inner no-print">
-        <p>Hệ thống Quản lý Niêm Phong Kẹp Chì Đầu Máy (v17.2) | Bản quyền © 2026 thuộc về <strong class="text-indigo-900">Triệu Việt Phương</strong>. All rights reserved.</p>
+        <p>Hệ thống Quản lý Niêm Phong Kẹp Chì Đầu Máy (v17.3) | Bản quyền © 2026 thuộc về <strong class="text-indigo-900">Triệu Việt Phương</strong>. All rights reserved.</p>
     </footer>
+
+    <datalist id="roleSuggestList">
+        <option value="Đại diện PXVD4"></option><option value="Đại diện PXSC4"></option>
+        <option value="Đại diện PAT"></option><option value="Đại diện PKT"></option>
+        <option value="Người chứng kiến"></option>
+    </datalist>
 
     <div id="bienBanConfigModal" class="fixed inset-0 bg-black bg-opacity-70 hidden flex items-center justify-center p-3 z-[85]">
         <div class="bg-white rounded-xl max-w-2xl w-full p-5 shadow-2xl max-h-[92vh] flex flex-col">
@@ -591,7 +597,7 @@
             <h3 class="text-sm font-bold text-indigo-900 mb-3 text-center">☰ Thêm chức năng</h3>
             <div class="grid grid-cols-2 gap-2">
                 <button onclick="closeModal('moreMenuModal');syncFromServer()" class="bg-emerald-50 border border-emerald-200 text-emerald-900 rounded-xl py-3 text-xs font-bold">🔄 Đồng bộ ngay</button>
-                <button onclick="closeModal('moreMenuModal');exportSealsCSV()" class="bg-cyan-50 border border-cyan-200 text-cyan-900 rounded-xl py-3 text-xs font-bold">📊 Xuất CSV</button>
+                <button onclick="closeModal('moreMenuModal');exportSealsExcel()" class="bg-cyan-50 border border-cyan-200 text-cyan-900 rounded-xl py-3 text-xs font-bold">📊 Xuất Excel</button>
                 <button onclick="closeModal('moreMenuModal');openBackupModal()" class="bg-indigo-50 border border-indigo-200 text-indigo-900 rounded-xl py-3 text-xs font-bold">💾 Sao lưu / Khôi phục</button>
                 <button onclick="closeModal('moreMenuModal');openSettingsModal()" class="bg-gray-50 border border-gray-200 text-gray-800 rounded-xl py-3 text-xs font-bold">👤 Tài khoản</button>
                 <button onclick="closeModal('moreMenuModal');installPwa()" class="js-install-btn hidden col-span-2 bg-white border-2 border-indigo-300 text-indigo-900 rounded-xl py-3 text-xs font-bold">📲 Cài app lên màn hình</button>
@@ -2740,10 +2746,16 @@
         container.innerHTML = shown ? html : `<p class="text-center text-gray-400 py-6 text-xs bg-white rounded-xl">Không có vị trí hoặc số chì nào khớp "${esc(positionFilterText)}".</p>`;
     }
 
+    const ROLE_SUGGESTIONS = ['Đại diện PXVD4', 'Đại diện PXSC4', 'Đại diện PAT', 'Đại diện PKT'];
+    // dữ liệu cũ lưu mã (lap/phoi_hop/chung_kien) → đổi sang chữ
+    function normalizeRole(r) {
+        const old = { lap: 'Đại diện PXVD4', phoi_hop: 'Đại diện PXSC4', chung_kien: 'Người chứng kiến' };
+        return old[r] || String(r || '').trim();
+    }
     function getDefaultParticipants() {
         return [
-            { name: 'Triệu Việt Phương', position: 'KTVD', unit: 'PXVD4', role: 'lap' },
-            { name: 'Nguyễn Văn Hải', position: 'PQD', unit: 'PXSC4', role: 'phoi_hop' }
+            { name: 'Triệu Việt Phương', position: 'KTVD', unit: 'PXVD4', role: 'Đại diện PXVD4' },
+            { name: 'Nguyễn Văn Hải', position: 'PQD', unit: 'PXSC4', role: 'Đại diện PXSC4' }
         ];
     }
 
@@ -2752,7 +2764,7 @@
             const raw = localStorage.getItem(CONFIG.STORAGE_KEYS.PARTICIPANTS);
             if (raw) {
                 const arr = JSON.parse(raw);
-                if (Array.isArray(arr) && arr.length > 0) return arr;
+                if (Array.isArray(arr) && arr.length > 0) return arr.map(x => ({ ...x, role: normalizeRole(x.role) }));
             }
         } catch (e) { /* ignore */ }
         return getDefaultParticipants();
@@ -2771,7 +2783,7 @@
             const name = row.querySelector('.p-name').value.trim();
             const position = row.querySelector('.p-pos').value.trim();
             const unit = row.querySelector('.p-unit').value.trim();
-            const role = row.querySelector('.p-role').value;
+            const role = row.querySelector('.p-role').value.trim();
             if (name) result.push({ name, position, unit, role });
         });
         return result;
@@ -2786,11 +2798,7 @@
             <input type="text" class="p-name" placeholder="Họ và tên" value="${escAttr(p.name || '')}">
             <input type="text" class="p-pos" placeholder="Chức vụ" value="${escAttr(p.position || '')}">
             <input type="text" class="p-unit" placeholder="Đơn vị" value="${escAttr(p.unit || '')}">
-            <select class="p-role">
-                <option value="lap" ${p.role === 'lap' ? 'selected' : ''}>Đại diện lập (PXVD4)</option>
-                <option value="phoi_hop" ${p.role === 'phoi_hop' ? 'selected' : ''}>Đại diện phối hợp</option>
-                <option value="chung_kien" ${p.role === 'chung_kien' ? 'selected' : ''}>Người chứng kiến</option>
-            </select>
+            <input type="text" class="p-role" list="roleSuggestList" placeholder="Chức danh ký (chọn hoặc tự nhập)" value="${escAttr(normalizeRole(p.role))}">
             <button type="button" class="remove-btn" onclick="removeParticipantRow(this)" title="Xoá">✕</button>
         `;
         container.appendChild(div);
@@ -2820,7 +2828,7 @@
             showToast('⚠️ Tối đa 10 người tham gia!', 'warn');
             return;
         }
-        current.push({ name: '', position: '', unit: '', role: 'chung_kien' });
+        current.push({ name: '', position: '', unit: '', role: 'Đại diện PAT' });
         renderParticipantsList(current);
         const container = document.getElementById('participantsContainer');
         container.scrollTop = container.scrollHeight;
@@ -3075,18 +3083,13 @@
     function renderSignatureArea(participants) {
         const area = document.getElementById('bbSignatureArea');
         if (!area) return;
-        const roleLabels = {
-            lap: 'ĐẠI DIỆN ĐƠN VỊ LẬP',
-            phoi_hop: 'ĐẠI DIỆN PHỐI HỢP',
-            chung_kien: 'NGƯỜI CHỨNG KIẾN'
-        };
         const cols = Math.min(Math.max(participants.length, 1), 4);
         area.style.setProperty('--bb-sig-cols', cols);
         area.innerHTML = `
             <div class="bb-sig-grid">
                 ${participants.map(p => `
                     <div class="bien-ban-font">
-                        <p class="sig-role bien-ban-font" style="margin:0;">${roleLabels[p.role] || 'THÀNH VIÊN'}</p>
+                        <p class="sig-role bien-ban-font" style="margin:0;">${escText((normalizeRole(p.role) || 'Thành viên').toUpperCase())}</p>
                         <p class="sig-hint bien-ban-font" style="margin:0;">(Ký, ghi rõ họ tên)</p>
                         <span class="sig-space"></span>
                         <p class="sig-name bien-ban-font" style="margin:0;">${escText(p.name)}</p>
@@ -3903,75 +3906,111 @@
         reader.readAsText(file);
     }
 
-    function exportSealsCSV() {
+    // ---- Tạo file .xlsx (không cần thư viện): ZIP dạng "store" + OOXML ----
+    const XLSX_CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+    function xlsxCrc32(u8) { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = XLSX_CRC[(c ^ u8[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+    function xlsxZip(files) {
+        const enc = new TextEncoder();
+        const parts = [], central = [];
+        let offset = 0;
+        const d = new Date();
+        const dosTime = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
+        const dosDate = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+        files.forEach(f => {
+            const name = enc.encode(f.name), data = enc.encode(f.content), crc = xlsxCrc32(data);
+            const lh = new DataView(new ArrayBuffer(30));
+            lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(8, 0, true);
+            lh.setUint16(10, dosTime, true); lh.setUint16(12, dosDate, true); lh.setUint32(14, crc, true);
+            lh.setUint32(18, data.length, true); lh.setUint32(22, data.length, true); lh.setUint16(26, name.length, true); lh.setUint16(28, 0, true);
+            parts.push(new Uint8Array(lh.buffer), name, data);
+            const ch = new DataView(new ArrayBuffer(46));
+            ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true); ch.setUint16(10, 0, true);
+            ch.setUint16(12, dosTime, true); ch.setUint16(14, dosDate, true); ch.setUint32(16, crc, true);
+            ch.setUint32(20, data.length, true); ch.setUint32(24, data.length, true); ch.setUint16(28, name.length, true);
+            ch.setUint32(42, offset, true);
+            central.push(new Uint8Array(ch.buffer), name);
+            offset += 30 + name.length + data.length;
+        });
+        const cdSize = central.reduce((a, b) => a + b.length, 0);
+        const end = new DataView(new ArrayBuffer(22));
+        end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true);
+        end.setUint32(12, cdSize, true); end.setUint32(16, offset, true);
+        return new Blob([...parts, ...central, new Uint8Array(end.buffer)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    }
+    function xmlEsc(t) { return String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+
+    function exportSealsExcel() {
         try {
             const locosWithSeals = [];
             locomotives.forEach(loc => {
-                const sealList = getSealArray(loc);
                 const positionsWithSeals = [];
                 let totalSeals = 0;
-                sealList.forEach(seal => {
+                getSealArray(loc).forEach(seal => {
                     const activeArr = extractActiveSealsFromPosition(seal);
-                    if (activeArr.length > 0) {
-                        positionsWithSeals.push({ name: seal.name, seals: activeArr });
-                        totalSeals += activeArr.length;
-                    }
+                    if (activeArr.length > 0) { positionsWithSeals.push({ name: seal.name, layer: layerLabel(seal.layer), seals: activeArr }); totalSeals += activeArr.length; }
                 });
-                if (positionsWithSeals.length > 0) {
-                    locosWithSeals.push({ number: loc.number, positions: positionsWithSeals, totalSeals: totalSeals });
-                }
+                if (positionsWithSeals.length > 0) locosWithSeals.push({ number: loc.number, positions: positionsWithSeals, totalSeals });
             });
+            if (locosWithSeals.length === 0) { showToast('⚠️ Không có đầu máy nào đang có chì để xuất!', 'warn'); return; }
 
-            if (locosWithSeals.length === 0) {
-                showToast('⚠️ Không có đầu máy nào đang có chì để xuất!', 'warn');
-                return;
-            }
-
-            const csvRows = [];
-            csvRows.push(['DANH SÁCH KẸP CHÌ ĐANG SỬ DỤNG']);
-            csvRows.push(['Xuất ngày: ' + getTodayDDMMYY()]);
-            csvRows.push(['Tổng số đầu máy có chì: ' + locosWithSeals.length]);
-            csvRows.push([]);
-            
-            let grandTotal = 0;
-            locosWithSeals.forEach(l => { grandTotal += l.totalSeals; });
-            csvRows.push(['Tổng số chì đang sử dụng: ' + grandTotal]);
-            csvRows.push([]);
-
+            // style: 1 tiêu đề, 2 ghi chú, 3 thanh đầu máy, 4 tiêu đề cột, 5 ô giữa, 6 ô trái, 7 nhãn tổng, 8 giá trị tổng, 9 chữ đậm
+            const rows = [], merges = [];
+            const COLS = ['A', 'B', 'C'];
+            const addRow = (cells, style, ht) => { rows.push({ cells, style, ht }); return rows.length; };
+            let grandTotal = 0; locosWithSeals.forEach(l => { grandTotal += l.totalSeals; });
+            let r = addRow(['DANH SÁCH KẸP CHÌ ĐANG SỬ DỤNG', '', ''], [1, 1, 1], 30); merges.push(`A${r}:C${r}`);
+            r = addRow([`Xuất ngày: ${getTodayDDMMYY()}`, '', ''], [2, 2, 2]); merges.push(`A${r}:C${r}`);
+            r = addRow([`Tổng cộng: ${locosWithSeals.length} đầu máy · ${grandTotal} chì đang sử dụng`, '', ''], [9, 9, 9]); merges.push(`A${r}:C${r}`);
+            addRow(['', '', ''], [0, 0, 0]);
             locosWithSeals.forEach((loc, idx) => {
-                csvRows.push(['ĐẦU MÁY ' + loc.number + ' — ' + loc.totalSeals + ' chì']);
-                csvRows.push(['STT', 'Vị trí niêm phong', 'Số chì đang dùng']);
+                r = addRow([`ĐẦU MÁY ${loc.number}   —   ${loc.totalSeals} chì`, '', ''], [3, 3, 3], 24); merges.push(`A${r}:C${r}`);
+                addRow(['STT', 'Vị trí niêm phong', 'Số chì đang dùng'], [4, 4, 4], 22);
                 loc.positions.forEach((pos, pIdx) => {
-                    csvRows.push([pIdx + 1, pos.name, pos.seals.join(' + ') + ' = ' + pos.seals.length]);
+                    const txt = pos.seals.join(' + ') + ' = ' + pos.seals.length;
+                    const lines = Math.max(Math.ceil(txt.length / 40), Math.ceil(String(pos.name || '').length / 34), 1);
+                    addRow([pIdx + 1, pos.name, txt], [5, 6, 6], lines > 1 ? 17 * lines + 3 : 20);
                 });
-                csvRows.push(['', 'TỔNG CỘNG = ' + loc.totalSeals, '']);
-                if (idx < locosWithSeals.length - 1) {
-                    csvRows.push([]);
-                    csvRows.push([]);
-                }
+                addRow(['', 'TỔNG CỘNG', '= ' + loc.totalSeals], [7, 7, 8], 21);
+                if (idx < locosWithSeals.length - 1) { addRow(['', '', ''], [0, 0, 0]); addRow(['', '', ''], [0, 0, 0]); }
             });
 
-            const csv = '\uFEFF' + csvRows.map(row =>
-                row.map(cell => {
-                    const s = String(cell ?? '');
-                    if (s.includes(',') || s.includes('\n') || s.includes('"')) {
-                        return '"' + s.replace(/"/g, '""') + '"';
-                    }
-                    return s;
-                }).join(',')
-            ).join('\n');
+            const sheetRows = rows.map((row, ri) => {
+                const n = ri + 1;
+                const cells = row.cells.map((v, ci) => {
+                    const ref = COLS[ci] + n, st = row.style[ci];
+                    if (v === '' || v === null) return `<c r="${ref}" s="${st}"/>`;
+                    if (typeof v === 'number') return `<c r="${ref}" s="${st}"><v>${v}</v></c>`;
+                    return `<c r="${ref}" s="${st}" t="inlineStr"><is><t xml:space="preserve">${xmlEsc(v)}</t></is></c>`;
+                }).join('');
+                return `<row r="${n}"${row.ht ? ` ht="${row.ht}" customHeight="1"` : ''}>${cells}</row>`;
+            }).join('');
 
-            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+            const sheet = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0" showGridLines="0"/></sheetViews><sheetFormatPr defaultRowHeight="18"/><cols><col min="1" max="1" width="7" customWidth="1"/><col min="2" max="2" width="38" customWidth="1"/><col min="3" max="3" width="46" customWidth="1"/></cols><sheetData>${sheetRows}</sheetData><mergeCells count="${merges.length}">${merges.map(m => `<mergeCell ref="${m}"/>`).join('')}</mergeCells><pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="portrait" fitToWidth="1" fitToHeight="0"/></worksheet>`;
+
+            const bd = '<border><left style="thin"><color rgb="FF9CA3AF"/></left><right style="thin"><color rgb="FF9CA3AF"/></right><top style="thin"><color rgb="FF9CA3AF"/></top><bottom style="thin"><color rgb="FF9CA3AF"/></bottom><diagonal/></border>';
+            const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="5"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="16"/><color rgb="FF1E3A8A"/><name val="Calibri"/></font><font><b/><sz val="12"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><i/><sz val="10"/><color rgb="FF6B7280"/><name val="Calibri"/></font></fonts><fills count="5"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1E3A8A"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE5E7EB"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFEEF2FF"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border>${bd}</borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="10"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf><xf numFmtId="49" fontId="4" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf><xf numFmtId="0" fontId="2" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center" indent="1"/></xf><xf numFmtId="0" fontId="3" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf><xf numFmtId="49" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center" wrapText="1" indent="1"/></xf><xf numFmtId="0" fontId="3" fillId="4" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center" indent="1"/></xf><xf numFmtId="0" fontId="3" fillId="4" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center" indent="1"/></xf><xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+
+            const blob = xlsxZip([
+                { name: '[Content_Types].xml', content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>' },
+                { name: '_rels/.rels', content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>' },
+                { name: 'xl/workbook.xml', content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Danh sách chì" sheetId="1" r:id="rId1"/></sheets></workbook>' },
+                { name: 'xl/_rels/workbook.xml.rels', content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>' },
+                { name: 'xl/styles.xml', content: styles },
+                { name: 'xl/worksheets/sheet1.xml', content: sheet }
+            ]);
             const a = document.createElement('a');
             a.href = URL.createObjectURL(blob);
-            a.download = 'DS_Chi_' + getTodayDDMMYY().replace(/\//g, '-') + '.csv';
+            a.download = 'DS_Chi_' + getTodayDDMMYY().replace(/\//g, '-') + '.xlsx';
             document.body.appendChild(a);
             a.click();
             a.remove();
-            showToast('📊 Đã tải file CSV báo cáo về máy!', 'success');
+            setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+            showToast('📊 Đã tải file Excel danh sách chì về máy!', 'success');
         } catch (err) {
             console.error(err);
-            showToast('❌ Lỗi xuất CSV: ' + err.message, 'error');
+            showToast('❌ Lỗi xuất Excel: ' + err.message, 'error');
         }
     }
 

@@ -1,4 +1,4 @@
-CÁCH CHẠY BẢN PWA (v17.2)
+CÁCH CHẠY BẢN PWA (v17.3)
 
 1. Đưa cả thư mục này (index.html, sw.js, manifest.webmanifest và 6 tệp icon .png, tất cả để cùng một thư mục, không có thư mục con) lên một nơi có HTTPS:
    - Firebase Hosting:  firebase init hosting  (thư mục public = thư mục này) rồi  firebase deploy
@@ -14,7 +14,7 @@ KIỂM TRA SAU KHI CÀI: tắt mạng, mở lại app, xem còn mở được v�
 
 
 =====================================================================
-ĐĂNG NHẬP & PHÂN QUYỀN (v17.2)
+ĐĂNG NHẬP & PHÂN QUYỀN (v17.3)
 =====================================================================
 QUYỀN HẠN
 - Admin: sửa/xóa mọi thứ (đầu máy, vị trí, số chì, lịch sử, phiếu, sao lưu).
@@ -45,7 +45,7 @@ LƯU Ý
 
 
 =====================================================================
-GIAO DIỆN MỚI (v17.2)
+GIAO DIỆN MỚI (v17.3)
 =====================================================================
 - Màn đầu máy: chạm vào số chì để chọn (được nhiều con, không cần liền số) rồi bấm Thay hoặc Tháo;
   các con đã chọn được tích sẵn trong form. Vị trí gom theo Lớp 1 / Lớp 2, bấm tiêu đề để thu gọn;
