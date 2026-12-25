@@ -1,8 +1,8 @@
 /* Service worker - Quản Lý Kẹp Chì Đầu Máy
    Chỉ làm 2 việc: giữ bản sao giao diện (để mở được khi mất mạng) và giữ bản sao
-   các thư viện Tailwind/Firebase. KHÔNG đụng tới dữ liệu: mọi kết nối Firebase
+   thư viện Firebase. KHÔNG đụng tới dữ liệu: mọi kết nối Firebase
    Realtime Database, IndexedDB, localStorage đều đi thẳng như cũ. */
-const VERSION = 'v17.5';
+const VERSION = 'v17.6';
 const SHELL_CACHE = 'kepchi-shell-' + VERSION;
 const LIB_CACHE = 'kepchi-libs-v1';   // thư viện bên ngoài, giữ qua các phiên bản
 const SHELL = [
@@ -14,7 +14,7 @@ const SHELL = [
     './apple-touch-icon.png',
     './favicon-48.png'
 ];
-const LIB_HOSTS = ['cdn.tailwindcss.com', 'www.gstatic.com'];
+const LIB_HOSTS = ['www.gstatic.com'];
 
 self.addEventListener('install', event => {
     event.waitUntil(
