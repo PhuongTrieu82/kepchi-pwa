@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Quản Lý Kẹp Chì Đầu Máy v17.4</title>
+    <title>Quản Lý Kẹp Chì Đầu Máy v17.5</title>
     <meta name="author" content="Triệu Việt Phương">
     <meta name="copyright" content="© 2026 Triệu Việt Phương. All rights reserved.">
     <meta name="theme-color" content="#312e81">
@@ -14,7 +14,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="Kẹp Chì">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="application-version" content="17.4">
+    <meta name="application-version" content="17.5">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
@@ -274,7 +274,7 @@
                 <span class="text-xl">🛡️</span>
                 <div>
                     <h1 class="text-sm md:text-lg font-bold leading-tight">QUẢN LÝ KẸP CHÌ ĐẦU MÁY</h1>
-                    <p class="text-[10px] text-indigo-200">v17.4 · <span id="syncStatus" class="font-semibold">...</span></p>
+                    <p class="text-[10px] text-indigo-200">v17.5 · <span id="syncStatus" class="font-semibold">...</span></p>
                 </div>
             </div>
             <div class="hidden md:flex items-center gap-1.5">
@@ -336,6 +336,7 @@
                 </div>
                 <div class="flex flex-wrap gap-2">
                     <button onclick="openAddPositionModal()" class="admin-only bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-2 rounded-lg text-xs font-bold shadow">+ Thêm vị trí</button>
+                    <button onclick="openQuickAddModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-2 rounded-lg text-xs font-bold shadow">⚡ Nhập nhanh</button>
                     <button onclick="openBienBanConfigModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded-lg text-xs font-bold shadow">📄 Xuất Biên Bản</button>
                     <button onclick="openGlobalHistoryModal()" class="bg-amber-500 hover:bg-amber-600 text-indigo-950 px-3 py-2 rounded-lg text-xs font-bold shadow">📜 Toàn bộ lịch sử</button>
                 </div>
@@ -505,7 +506,7 @@
     </main>
 
     <footer class="bg-white border-t py-3 text-center text-[11px] text-gray-500 mt-6 shadow-inner no-print">
-        <p>Hệ thống Quản lý Niêm Phong Kẹp Chì Đầu Máy (v17.4) | Bản quyền © 2026 thuộc về <strong class="text-indigo-900">Triệu Việt Phương</strong>. All rights reserved.</p>
+        <p>Hệ thống Quản lý Niêm Phong Kẹp Chì Đầu Máy (v17.5) | Bản quyền © 2026 thuộc về <strong class="text-indigo-900">Triệu Việt Phương</strong>. All rights reserved.</p>
     </footer>
 
     <datalist id="roleSuggestList">
@@ -647,6 +648,22 @@
         </div>
     </div>
 
+    <div id="quickAddModal" class="fixed inset-0 bg-black bg-opacity-70 hidden flex items-center justify-center p-3 z-[75]">
+        <form onsubmit="saveQuickAdd(event)" oninput="checkQuickAdd()" onkeydown="quickAddKey(event)" class="bg-white rounded-xl max-w-md w-full p-4 shadow-2xl flex flex-col" style="max-height:88vh">
+            <h3 id="quickAddTitle" class="text-base font-bold text-indigo-900">⚡ Nhập nhanh</h3>
+            <p class="text-[11px] text-gray-500 mb-2">Chỉ thêm chì mới. Vị trí nào không nhập thì giữ nguyên.</p>
+            <label class="text-xs font-semibold text-gray-700 flex items-center gap-2 mb-2">Ngày lắp
+                <input type="date" id="quickAddDate" required class="flex-1 px-3 py-2 border rounded-lg text-xs">
+            </label>
+            <div id="quickAddRows" class="flex-1 overflow-y-auto space-y-3 text-xs pr-1"></div>
+            <p id="quickAddWarn" class="text-[11px] font-bold mt-2 max-h-16 overflow-y-auto"></p>
+            <div class="flex justify-end gap-2 pt-2 border-t mt-2">
+                <button type="button" onclick="closeModal('quickAddModal')" class="px-3.5 py-2 bg-gray-200 rounded-lg text-xs">Hủy</button>
+                <button type="submit" class="px-5 py-2 bg-indigo-600 text-white rounded-lg text-xs font-bold shadow">Lưu tất cả</button>
+            </div>
+        </form>
+    </div>
+
     <div id="addSealModal" class="fixed inset-0 bg-black bg-opacity-70 hidden flex items-center justify-center p-3 z-[75]">
         <div class="bg-white rounded-xl max-w-sm w-full p-5 shadow-2xl">
             <h3 class="text-base font-bold mb-2 text-indigo-900">➕ Thêm số chì mới</h3>
@@ -654,7 +671,7 @@
             <form id="addSealForm" onsubmit="saveNewSealNumber(event)">
                 <div class="mb-3">
                     <label class="block text-xs font-semibold text-gray-700 mb-1">🏷️ Nhập số chì (cách nhau bởi dấu phẩy):</label>
-                    <input type="text" id="inputNewSingleSeal" required inputmode="numeric" autocomplete="off" oninput="liveSealCheck('inputNewSingleSeal','addSealLiveWarn')" placeholder="VD: 005170, 005171" class="w-full px-3 py-2 border-2 border-indigo-500 rounded-lg text-sm font-bold text-indigo-700 tracking-wider">
+                    <input type="text" id="inputNewSingleSeal" data-seals required inputmode="numeric" autocomplete="off" oninput="liveSealCheck('inputNewSingleSeal','addSealLiveWarn')" placeholder="VD: 005170, 005171" class="w-full px-3 py-2 border-2 border-indigo-500 rounded-lg text-sm font-bold text-indigo-700 tracking-wider">
                     <p class="text-[10px] text-gray-400 mt-1">Mỗi số chì gồm 6 chữ số. Có thể nhập dải: <b>005170-005175</b>.</p>
                     <p id="addSealLiveWarn" class="text-[11px] font-bold text-red-600 mt-1 hidden"></p>
                 </div>
@@ -671,7 +688,7 @@
                         </label>
                         <label class="bg-gray-50 hover:bg-gray-100 border border-gray-300 text-gray-800 py-2 rounded-lg text-xs font-bold text-center cursor-pointer">
                             🖼️ Thư viện
-                            <input type="file" accept="image/*" id="addSealImageFile" class="hidden">
+                            <input type="file" accept="image/*" id="addSealImageFile" class="hidden" onchange="showImgName(this,'addSealImgName')">
                         </label>
                     </div>
                     <p id="addSealImgName" class="text-[10px] text-gray-500 mt-1 italic">Chưa chọn ảnh.</p>
@@ -698,7 +715,7 @@
                 </div>
                 <div class="mb-3">
                     <label class="block text-xs font-semibold text-gray-700 mb-1">🏷️ Số chì mới thay thế:</label>
-                    <input type="text" id="inputNewSeal" required inputmode="numeric" autocomplete="off" oninput="liveSealCheck('inputNewSeal','updateSealLiveWarn')" placeholder="VD: 005171, 005172" class="w-full px-3 py-2 border-2 border-indigo-500 rounded-lg text-sm font-bold text-indigo-700 tracking-wider">
+                    <input type="text" id="inputNewSeal" data-seals required inputmode="numeric" autocomplete="off" oninput="liveSealCheck('inputNewSeal','updateSealLiveWarn')" placeholder="VD: 005171, 005172" class="w-full px-3 py-2 border-2 border-indigo-500 rounded-lg text-sm font-bold text-indigo-700 tracking-wider">
                     <p class="text-[10px] text-gray-400 mt-1">Mỗi số chì gồm 6 chữ số. Có thể nhập dải: <b>005170-005175</b>.</p>
                     <p id="updateSealLiveWarn" class="text-[11px] font-bold text-red-600 mt-1 hidden"></p>
                 </div>
@@ -715,7 +732,7 @@
                         </label>
                         <label class="bg-gray-50 hover:bg-gray-100 border border-gray-300 text-gray-800 py-2 rounded-lg text-xs font-bold text-center cursor-pointer">
                             🖼️ Thư viện
-                            <input type="file" accept="image/*" id="updateSealImageFile" class="hidden">
+                            <input type="file" accept="image/*" id="updateSealImageFile" class="hidden" onchange="showImgName(this,'updateSealImgName')">
                         </label>
                     </div>
                     <p id="updateSealImgName" class="text-[10px] text-gray-500 mt-1 italic">Chưa chọn ảnh.</p>
@@ -904,11 +921,11 @@
     <!-- Modal tạo phiếu xuất chì trạm -->
     <div id="createStationIssueModal" class="fixed inset-0 bg-black bg-opacity-75 hidden flex items-center justify-center p-3 z-[90]">
         <div class="bg-white rounded-xl max-w-lg w-full p-5 shadow-2xl max-h-[92vh] overflow-y-auto">
-            <h3 class="text-base font-bold mb-3 text-violet-900">📝 Tạo phiếu xuất cấp chì cho đơn vị</h3>
+            <h3 id="siModalTitle" class="text-base font-bold mb-3 text-violet-900">📝 Tạo phiếu xuất cấp chì cho đơn vị</h3>
             <form onsubmit="saveStationIssue(event)">
                 <div class="mb-3">
                     <label class="block text-xs font-semibold text-gray-700 mb-1">🏢 Đơn vị nhận:</label>
-                    <select id="siReceiverUnit" required class="w-full px-3 py-2 border-2 border-violet-500 rounded-lg text-xs font-bold bg-white">
+                    <select id="siReceiverUnit" onchange="fillLastReceiver()" required class="w-full px-3 py-2 border-2 border-violet-500 rounded-lg text-xs font-bold bg-white">
                         <option value="Trạm Phúc Trạch">Trạm Phúc Trạch</option>
                         <option value="Trạm Thanh Hóa">Trạm Thanh Hóa</option>
                         <option value="Trạm Đồng Hới">Trạm Đồng Hới</option>
@@ -942,15 +959,15 @@
                     <div>
                         <label class="block text-[11px] font-semibold text-gray-700 mb-1">Cách 1: Nhập dải liên tiếp (Tự động sinh):</label>
                         <div class="grid grid-cols-2 gap-2">
-                            <input type="text" id="siRangeFrom" placeholder="Từ số (VD: 005300)" class="px-2.5 py-1.5 border rounded text-xs font-bold text-violet-800">
-                            <input type="text" id="siRangeTo" placeholder="Đến số (VD: 005350)" class="px-2.5 py-1.5 border rounded text-xs font-bold text-violet-800">
+                            <input type="text" id="siRangeFrom" inputmode="numeric" maxlength="6" placeholder="Từ số (VD: 005300)" class="px-2.5 py-1.5 border rounded text-xs font-bold text-violet-800">
+                            <input type="text" id="siRangeTo" inputmode="numeric" maxlength="6" placeholder="Đến số (VD: 005350)" class="px-2.5 py-1.5 border rounded text-xs font-bold text-violet-800">
                         </div>
                         <button type="button" onclick="generateSealRange()" class="mt-1.5 bg-violet-600 hover:bg-violet-700 text-white px-3 py-1 rounded text-[11px] font-bold">⚡ Tạo dải số chì</button>
                     </div>
 
                     <div class="border-t pt-2">
                         <label class="block text-[11px] font-semibold text-gray-700 mb-1">Cách 2: Nhập hoặc dán danh sách (cách nhau bởi dấu phẩy, khoảng trắng):</label>
-                        <textarea id="siSealsListInput" rows="3" inputmode="numeric" placeholder="VD: 005401, 005402, 005403..." class="w-full px-2.5 py-1.5 border rounded text-xs font-bold text-violet-800"></textarea>
+                        <textarea id="siSealsListInput" data-seals rows="3" inputmode="numeric" placeholder="VD: 005401, 005402, 005403..." class="w-full px-2.5 py-1.5 border rounded text-xs font-bold text-violet-800"></textarea>
                     </div>
                 </div>
                 <div class="mb-4">
@@ -1120,6 +1137,7 @@
                 <button onclick="triggerHistoryAutoRecovery()" class="admin-only bg-amber-600 hover:bg-amber-700 text-white py-2.5 rounded-lg text-xs font-bold shadow flex items-center justify-center gap-1">
                     🛠️ Tự động quét & Khôi phục chì từ Lịch sử
                 </button>
+                <button onclick="reviewGhostSeals()" class="admin-only bg-gray-700 text-white py-2.5 rounded-lg text-xs font-bold shadow">🔍 Rà số chì còn sót sau khi sửa/xóa lịch sử</button>
                 <div class="border-t pt-2 mt-1">
                     <label class="block text-xs font-bold text-gray-700 mb-1">🕑 Bản sao lưu tự động (chụp trước mỗi thao tác xóa/thay):</label>
                     <div class="flex gap-2">
@@ -1613,7 +1631,8 @@
         try { snap = JSON.parse(payload); } catch (e) {}
         if (!snap || !Array.isArray(snap.data)) { showToast('❌ Không hoàn tác được (dữ liệu sao lưu hỏng).', 'error'); return; }
         let n = 0;
-        if (scope.loco !== undefined) n = upsertItems('loco', snap.data.filter(l => l && l.number === scope.loco), !!snap.imagesStripped);
+        if (scope.locos) n = upsertItems('loco', snap.data.filter(l => l && scope.locos.includes(l.number)), !!snap.imagesStripped);
+        else if (scope.loco !== undefined) n = upsertItems('loco', snap.data.filter(l => l && l.number === scope.loco), !!snap.imagesStripped);
         else if (scope.station !== undefined) {
             n = upsertItems('station', (snap.stations || []).filter(i => i && String(i.id) === String(scope.station)), false);
             stationIssues.sort((a, b) => b.id - a.id);
@@ -1626,7 +1645,7 @@
 
     // ---------- 7. AUDIT LOG (chỉ ghi thêm) ----------
     function logAudit(action, details = {}) {
-        const entry = { ts: Date.now(), at: new Date().toISOString(), action, details, by: AUTH.user ? AUTH.user.email : null };
+        const entry = { ts: Date.now(), at: new Date().toISOString(), action, details: Object.assign({ v: 175 }, details), by: AUTH.user ? AUTH.user.email : null };
         try {
             const log = readJSON(SAFETY_KEYS.AUDIT, []);
             log.push(entry);
@@ -1850,6 +1869,7 @@
                 ref.on('child_removed', s => guarded(s, true));
             });
             flushPending();
+            scheduleAuditRepair();
         }).catch(err => {
             cloudStarted = false;   // thử lại khi kết nối lại
             console.error('Nâng cấp cấu trúc cloud lỗi:', err);
@@ -2328,6 +2348,7 @@
         let backedUp = false;
         // Backup đúng lúc sắp có thay đổi đầu tiên (dữ liệu còn nguyên), không tốn gì khi không có gì đổi
         const guard = loc => { if (!backedUp) { createSafetyBackup('migrate'); backedUp = true; } changedLocos.add(loc); };
+        const auditLog = fullAudit();
         locomotives.forEach(loc => {
             let currentSealList = getSealArray(loc);
             if (loc.series === 'D13E') {
@@ -2376,6 +2397,7 @@
                 }
             });
             loc.seals = currentSealList;
+            repairSealRecords(loc, guard, auditLog);
         });
         if (changedLocos.size) {
             isMigrating = true;
@@ -2383,6 +2405,331 @@
             logAudit('MIGRATE_DỮ_LIỆU', { locos: Array.from(changedLocos).map(l => l.number) });
             setTimeout(() => { isMigrating = false; }, 1000);
         }
+    }
+
+    // ---------- Số chì trong 1 ô "chì mới" (bỏ qua chữ như "Đã tháo trống") ----------
+    const RANGE_RE = /\d{6}\s*[-–—~]\s*\d{6}/;
+    function codesOf(str) { return [...new Set(parseSealInput(str).filter(c => CONFIG.SEAL_REGEX.test(c)))]; }
+    function usedLogOf(seal) { return Array.isArray(seal.usedLog) ? seal.usedLog : (seal.usedLog ? Object.values(seal.usedLog) : []); }
+    function recordedCodes(seal) {
+        const set = new Set();
+        getHistoryArray(seal).forEach(h => codesOf(h && h.newSeal).forEach(c => set.add(c)));
+        usedLogOf(seal).forEach(u => { if (u && u.code) set.add(String(u.code)); });
+        return set;
+    }
+    // Nhật ký = bản trên cloud (chỉ admin đọc được, theo Rules) + bản trên máy này
+    let cloudAudit = [], auditFetched = false;
+    const AUDIT_DONE_KEY = 'audit_repair_v175';
+    function fullAudit() { return cloudAudit.concat(readJSON(SAFETY_KEYS.AUDIT, [])); }
+    async function fetchCloudAudit() {
+        if (auditFetched) return true;
+        if (!isAdmin() || !isOnline) return false;
+        try {
+            const val = (await withTimeout(db.ref('audit_log').once('value'), 30000)).val() || {};
+            cloudAudit = Object.values(val).sort((a, b) => (a.ts || 0) - (b.ts || 0));
+            auditFetched = true;
+            return true;
+        } catch (e) { console.warn('Chưa đọc được nhật ký trên cloud:', e); return false; }
+    }
+    // Chạy 1 lần trên mỗi máy của admin, sau khi dữ liệu cloud đã về
+    function scheduleAuditRepair() {
+        if (localStorage.getItem(AUDIT_DONE_KEY)) return;
+        setTimeout(async () => {
+            if (!(await fetchCloudAudit())) return;
+            checkAndAutoMigrateLocomotives();
+            filterLocomotives();
+            if (activeLocoIndex !== -1 && locomotives[activeLocoIndex]) renderDetailView(locomotives[activeLocoIndex]);
+            try { localStorage.setItem(AUDIT_DONE_KEY, '1'); } catch (e) {}
+        }, 5000);
+    }
+
+    // Số chì đã bị "xóa dòng" hoặc "sửa" ở bản cũ (theo nhật ký)
+    function discardedByAudit(log, locoNumber, sealName) {
+        const out = new Set();
+        log.forEach(e => {
+            const d = e && e.details;
+            if (!d || d.v || d.locoNumber !== locoNumber || d.sealName !== sealName) return;
+            if (e.action === 'XÓA_LỊCH_SỬ') codesOf(d.newSeal).forEach(c => out.add(c));
+            if (e.action === 'SỬA_LỊCH_SỬ') {
+                const after = new Set(codesOf(d.after && d.after.newSeal));
+                codesOf(d.before && d.before.newSeal).forEach(c => { if (!after.has(c)) out.add(c); });
+            }
+        });
+        return out;
+    }
+    // Sửa dữ liệu do bản cũ ghi dải "005170-005175" (chỉ đếm được 2 đầu). Không làm đổi danh sách chì đang dùng.
+    function repairSealRecords(loc, guard, log) {
+        getSealArray(loc).forEach(seal => {
+            const active = new Set(extractActiveSealsFromPosition(seal));
+            getHistoryArray(seal).forEach(h => {
+                if (!h || !RANGE_RE.test(String(h.newSeal || ''))) return;
+                if (!parseSealInput(h.newSeal).every(c => CONFIG.SEAL_REGEX.test(c))) return;   // dải lạ: giữ nguyên
+                guard(loc);
+                const all = codesOf(h.newSeal);
+                const keep = all.filter(c => active.has(c));
+                const gone = all.filter(c => !active.has(c));
+                if (gone.length) seal.usedLog = usedLogOf(seal).concat(gone.map(c => ({ date: h.date || '', code: c })));
+                h.newSeal = keep.length ? keep.join(', ') : 'Đã tháo trống';
+            });
+            // dòng dải đã bị gỡ bớt khi tháo/thay trước đây: lấy lại ngày lắp từ nhật ký
+            const recorded = recordedCodes(seal), discarded = discardedByAudit(log, loc.number, seal.name);
+            const candidates = new Set(active);
+            getHistoryArray(seal).forEach(h => (String((h && h.oldSeal) || '').match(CONFIG.SEAL_EXTRACT_REGEX) || []).forEach(c => candidates.add(c)));
+            const found = [];
+            candidates.forEach(c => {
+                if (recorded.has(c) || discarded.has(c)) return;
+                const e = log.find(x => x && x.details && !x.details.v && (x.action === 'THÊM_CHÌ' || x.action === 'THAY_CHÌ') &&
+                    x.details.locoNumber === loc.number && x.details.sealName === seal.name &&
+                    (x.details.codes || x.details.newSeals || []).includes(c));
+                if (e) found.push({ date: e.details.date || '', code: c });
+            });
+            if (found.length) { guard(loc); seal.usedLog = usedLogOf(seal).concat(found); }
+        });
+    }
+
+    // Số chì còn "đang dùng" dù dòng lịch sử của nó đã bị xóa/sửa ở bản cũ
+    function findGhostSeals() {
+        const log = fullAudit(), out = [];
+        locomotives.forEach(loc => getSealArray(loc).forEach(seal => {
+            const discarded = discardedByAudit(log, loc.number, seal.name);
+            if (!discarded.size) return;
+            const inHistory = new Set();
+            getHistoryArray(seal).forEach(h => codesOf(h.newSeal).forEach(c => inHistory.add(c)));
+            extractActiveSealsFromPosition(seal).forEach(c => { if (discarded.has(c) && !inHistory.has(c)) out.push({ loco: loc.number, pos: seal.name, code: c }); });
+        }));
+        return out;
+    }
+    async function reviewGhostSeals() {
+        if (!requireAdmin()) return;
+        showLoading('Đang đọc nhật ký...');
+        const fromCloud = await fetchCloudAudit();
+        hideLoading();
+        if (!fromCloud) showToast('⚠️ Chưa đọc được nhật ký cloud, chỉ rà theo nhật ký trên máy này.', 'warn');
+        const list = findGhostSeals();
+        if (!list.length) { showToast('✅ Không thấy số chì nào còn sót.', 'success'); return; }
+        const lines = list.slice(0, 15).map(g => `• ${g.code} — ${g.loco} / ${g.pos}`).join('\n');
+        requestConfirm(`${list.length} số chì vẫn "đang dùng" dù dòng lịch sử đã bị xóa hoặc sửa:\n\n${lines}${list.length > 15 ? '\n…' : ''}\n\nGỡ các số này khỏi vị trí?`, () => {
+            createSafetyBackup('remove_ghost_seals');
+            const changed = new Set();
+            findGhostSeals().forEach(g => {
+                const loc = locomotives.find(l => l.number === g.loco);
+                const seal = getSealArray(loc).find(x => x.name === g.pos);
+                seal.activeSeals = extractActiveSealsFromPosition(seal).filter(c => c !== g.code);
+                changed.add(loc);
+            });
+            changed.forEach(loc => saveItem('loco', loc, null, { sensitive: true }));
+            logAudit('GỠ_CHÌ_CÒN_SÓT', { seals: list });
+            closeModal('backupModal');
+            backToLocoList();
+            showToast(`✅ Đã gỡ ${list.length} số chì.`, 'success');
+        });
+    }
+
+    // ---------- Tự ngắt sau 6 chữ số khi gõ ----------
+    document.addEventListener('input', e => {
+        const el = e.target;
+        if (!el || !el.hasAttribute || !el.hasAttribute('data-seals')) return;
+        if (!String(e.inputType || '').startsWith('insert') || el.selectionStart !== el.value.length) return;
+        const next = el.value.replace(/(\d{6})(?=\d)/g, '$1, ');
+        if (next !== el.value) el.value = next;
+    }, true);
+
+    function showImgName(input, nameId) {
+        const el = document.getElementById(nameId);
+        if (el) el.textContent = input.files && input.files[0] ? `📎 ${input.files[0].name}` : 'Chưa chọn ảnh.';
+    }
+
+    // ---------- Nhập nhanh cả đầu máy ----------
+    let quickLocoNumber = null;
+    function openQuickAddModal() {
+        const loc = locomotives[activeLocoIndex]; if (!loc) return;
+        quickLocoNumber = loc.number;
+        document.getElementById('quickAddTitle').textContent = `⚡ Nhập nhanh ${loc.number}`;
+        setDateField('quickAddDate', getTodayDDMMYY());
+        const rows = getSealArray(loc).map((seal, i) => ({ seal, i }));
+        const rank = r => { const m = /^Lớp\s*(\d+)/i.exec(r.seal.layer || ''); return m ? +m[1] : 99; };
+        rows.sort((a, b) => rank(a) - rank(b) || a.i - b.i);
+        let last = null;
+        document.getElementById('quickAddRows').innerHTML = rows.map(({ seal }) => {
+            const layer = layerLabel(seal.layer || 'Khác');
+            const head = layer !== last ? `<p class="font-bold text-indigo-900 bg-indigo-100 rounded px-2 py-1">${esc(layer)}</p>` : '';
+            last = layer;
+            const active = extractActiveSealsFromPosition(seal);
+            return `${head}<label class="block">
+                <span class="font-bold text-gray-800">${esc(seal.name)}</span>
+                <span class="block text-[11px] text-gray-500">${active.length ? 'Đang có: ' + esc(active.join(', ')) : 'Chưa có chì'}</span>
+                <input type="text" data-seals data-pos="${escAttr(seal.name)}" inputmode="numeric" autocomplete="off" enterkeyhint="next"
+                    class="quick-input w-full mt-1 px-3 py-2 border rounded-lg text-sm font-bold text-indigo-700 tracking-wider">
+            </label>`;
+        }).join('');
+        document.getElementById('quickAddWarn').textContent = '';
+        document.getElementById('quickAddModal').classList.remove('hidden');
+    }
+    function readQuickRows() {
+        return Array.from(document.querySelectorAll('.quick-input'))
+            .map(el => ({ el, pos: el.dataset.pos, codes: parseSealInput(el.value) }))
+            .filter(r => r.codes.length);
+    }
+    function quickAddProblems(rows, typing) {
+        const msgs = [], seen = new Set();
+        rows.forEach(r => {
+            let bad = false;
+            r.codes.forEach(c => {
+                if (typing && /^\d{1,5}$/.test(c)) return;
+                if (!isValidSixDigitSeal(c)) { bad = true; msgs.push(`${r.pos}: "${c}" cần đủ 6 chữ số`); return; }
+                if (seen.has(c)) { bad = true; msgs.push(`${r.pos}: "${c}" bị nhập 2 lần`); return; }
+                seen.add(c);
+                const g = checkSealExistsGlobally(c);
+                if (g.exists) { bad = true; msgs.push(`${r.pos}: "${c}" đang ở ${g.locoNumber} / ${g.positionName}`); }
+            });
+            r.el.classList.toggle('border-red-500', bad);
+        });
+        return msgs;
+    }
+    function checkQuickAdd() {
+        document.querySelectorAll('.quick-input').forEach(el => el.classList.remove('border-red-500'));
+        const rows = readQuickRows(), msgs = quickAddProblems(rows, true);
+        const n = rows.reduce((a, r) => a + r.codes.filter(isValidSixDigitSeal).length, 0);
+        const warn = document.getElementById('quickAddWarn');
+        warn.textContent = msgs.length ? msgs.join(' • ') : (n ? `${n} số chì, ${rows.length} vị trí` : '');
+        warn.classList.toggle('text-red-600', msgs.length > 0);
+        warn.classList.toggle('text-green-700', !msgs.length);
+    }
+    function quickAddKey(e) {   // Enter = sang ô kế tiếp, không lưu nhầm
+        if (e.key !== 'Enter' || !e.target.classList.contains('quick-input')) return;
+        e.preventDefault();
+        const all = Array.from(document.querySelectorAll('.quick-input'));
+        const next = all[all.indexOf(e.target) + 1];
+        if (next) next.focus(); else e.target.blur();
+    }
+    function saveQuickAdd(event) {
+        event.preventDefault();
+        const loc = locomotives.find(l => l.number === quickLocoNumber);
+        if (!loc) { showToast('⚠️ Không còn thấy đầu máy này.', 'warn'); return; }
+        const date = getDateField('quickAddDate');
+        const rows = readQuickRows();
+        if (!rows.length) { showToast('⚠️ Chưa nhập số chì nào.', 'warn'); return; }
+        const msgs = quickAddProblems(rows, false);
+        const list = getSealArray(loc);
+        rows.forEach(r => { if (!list.some(x => x.name === r.pos)) msgs.push(`Không còn vị trí "${r.pos}"`); });
+        if (msgs.length) {
+            const warn = document.getElementById('quickAddWarn');
+            warn.textContent = msgs.join(' • '); warn.classList.add('text-red-600'); warn.classList.remove('text-green-700');
+            showToast('⚠️ Chưa lưu. Sửa các ô viền đỏ.', 'warn');
+            return;
+        }
+        createSafetyBackup('quick_add');
+        let total = 0;
+        rows.forEach(r => {
+            const seal = list.find(x => x.name === r.pos);
+            const active = extractActiveSealsFromPosition(seal);
+            const hist = getHistoryArray(seal);
+            seal.activeSeals = [...new Set(active.concat(r.codes))];
+            hist.unshift({ ...ownerStamp(), date, newSeal: r.codes.join(', '), oldSeal: 'Thêm mới độc lập', reason: 'Bổ sung số chì', images: [] });
+            seal.history = hist;
+            total += r.codes.length;
+            logAudit('THÊM_CHÌ', { locoNumber: loc.number, sealName: seal.name, codes: r.codes, date });
+        });
+        loc.seals = list;
+        saveItem('loco', loc, null, { sensitive: true });
+        closeModal('quickAddModal');
+        renderDetailView(loc);
+        const no = loc.number;
+        const redraw = () => { const i = locomotives.findIndex(l => l.number === no); if (i !== -1) { activeLocoIndex = i; renderDetailView(locomotives[i]); } };
+        // chỉ quản trị được hoàn tác cả lô
+        if (isAdmin()) offerUndo(`✅ Đã thêm ${total} số chì`, { loco: no }, redraw);
+        else showToast(`✅ Đã thêm ${total} số chì`, 'success');
+    }
+
+    // ---------- Chuyển chì nhập nhầm sang vị trí khác ----------
+    let moveSource = null;
+    function openMoveSealModal(sealIdx) {
+        if (!requireAdmin()) return;
+        const loc = locomotives[activeLocoIndex];
+        const seal = loc && getSealArray(loc)[sealIdx];
+        if (!seal) return;
+        moveSource = { loco: loc.number, pos: seal.name };
+        const picked = selectedSeals[sealIdx] || new Set();
+        document.getElementById('moveSealFromInfo').textContent = `Từ: ${loc.number} / ${seal.name}`;
+        document.getElementById('moveSealsCheckboxList').innerHTML = extractActiveSealsFromPosition(seal).map(c => `
+            <label class="flex items-center gap-2 bg-white p-2 rounded border">
+                <input type="checkbox" name="moveSealCheckbox" value="${escAttr(c)}" ${picked.has(c) ? 'checked' : ''} class="w-4 h-4">
+                <span class="font-bold">${esc(c)}</span>
+            </label>`).join('');
+        document.getElementById('moveSelectAllCb').checked = false;
+        document.getElementById('moveTargetLocoSelect').innerHTML = locomotives.map(l =>
+            `<option value="${escAttr(l.number)}" ${l.number === loc.number ? 'selected' : ''}>${esc(l.number)}</option>`).join('');
+        setDateField('moveSealDate', getTodayDDMMYY());
+        populateMoveTargetPositions();
+        document.getElementById('moveSealModal').classList.remove('hidden');
+    }
+    function toggleAllMoveSeals(cb) { document.querySelectorAll('input[name="moveSealCheckbox"]').forEach(x => { x.checked = cb.checked; }); }
+    function populateMoveTargetPositions() {
+        const num = document.getElementById('moveTargetLocoSelect').value;
+        const loc = locomotives.find(l => l.number === num);
+        const names = loc ? getSealArray(loc).map(x => x.name).filter(n => !(num === moveSource.loco && n === moveSource.pos)) : [];
+        document.getElementById('moveTargetPosSelect').innerHTML = '<option value="">— Chọn vị trí —</option>' +
+            names.map(n => `<option value="${escAttr(n)}">${esc(n)}</option>`).join('');
+    }
+    // Trả về số chì đã chuyển. Giữ ngày lắp cũ để thống kê không bị lệch kỳ.
+    function moveSealCodes(src, dst, codes, moveDate, reason, srcLoco, dstLoco) {
+        const set = new Set(codes), dates = new Map(), images = [];
+        const active = extractActiveSealsFromPosition(src);
+        const kept = [];
+        getHistoryArray(src).forEach(h => {
+            const nums = codesOf(h.newSeal);
+            if (!nums.some(n => set.has(n))) { kept.push(h); return; }
+            nums.filter(n => set.has(n)).forEach(n => { if (!dates.has(n)) dates.set(n, h.date || ''); });
+            const rest = nums.filter(n => !set.has(n));
+            if (rest.length) { h.newSeal = rest.join(', '); kept.push(h); return; }
+            images.push(...getImagesArray(h));
+            if ((String(h.oldSeal || '').match(CONFIG.SEAL_EXTRACT_REGEX) || []).length) { h.newSeal = 'Đã tháo trống'; h.images = []; kept.push(h); }
+        });
+        const used = usedLogOf(src).filter(u => {
+            if (!u || !set.has(String(u.code)) || !active.includes(String(u.code))) return true;
+            if (!dates.has(String(u.code))) dates.set(String(u.code), u.date || '');
+            return false;
+        });
+        src.history = kept;
+        src.usedLog = used;
+        src.activeSeals = active.filter(c => !set.has(c));
+
+        const byDate = new Map();
+        codes.forEach(c => { const d = dates.get(c) || moveDate; if (!byDate.has(d)) byDate.set(d, []); byDate.get(d).push(c); });
+        const hist = getHistoryArray(dst);
+        dst.activeSeals = [...new Set(extractActiveSealsFromPosition(dst).concat(codes))];
+        let first = true;
+        byDate.forEach((list, d) => {
+            hist.unshift({ ...ownerStamp(), date: d, newSeal: list.join(', '), oldSeal: 'Chuyển từ vị trí khác',
+                reason: `${reason} (từ ${srcLoco} / ${src.name}, chuyển ngày ${moveDate})`, images: first ? images : [] });
+            first = false;
+        });
+        dst.history = hist;
+        logAudit('CHUYỂN_CHÌ', { from: `${srcLoco} / ${src.name}`, to: `${dstLoco} / ${dst.name}`, codes, date: moveDate });
+        return codes.length;
+    }
+    function confirmMoveSeals(event) {
+        event.preventDefault();
+        if (!requireAdmin()) return;
+        const codes = Array.from(document.querySelectorAll('input[name="moveSealCheckbox"]:checked')).map(x => x.value);
+        if (!codes.length) { showToast('⚠️ Chọn ít nhất 1 con chì!', 'warn'); return; }
+        const a = locomotives.find(l => l.number === moveSource.loco);
+        const b = locomotives.find(l => l.number === document.getElementById('moveTargetLocoSelect').value);
+        const src = a && getSealArray(a).find(x => x.name === moveSource.pos);
+        const dst = b && getSealArray(b).find(x => x.name === document.getElementById('moveTargetPosSelect').value);
+        if (!src || !dst) { showToast('⚠️ Chọn vị trí đích.', 'warn'); return; }
+        createSafetyBackup('move_seals');
+        const n = moveSealCodes(src, dst, codes, getDateField('moveSealDate'), document.getElementById('moveSealReason').value.trim() || 'Chuyển vị trí', a.number, b.number);
+        saveItem('loco', a, null, { sensitive: true });
+        if (b !== a) saveItem('loco', b, null, { sensitive: true });
+        closeModal('moveSealModal');
+        clearSealSelection();
+        renderDetailView(a);
+        const no = a.number;
+        offerUndo(`🔀 Đã chuyển ${n} số chì`, { locos: [a.number, b.number] }, () => {
+            const i = locomotives.findIndex(l => l.number === no);
+            if (i !== -1) { activeLocoIndex = i; renderDetailView(locomotives[i]); }
+        });
     }
 
     function triggerHistoryAutoRecovery() {
@@ -2676,6 +3023,7 @@
                 <span class="text-xs font-bold text-indigo-900">Đã chọn ${selArr.length} con</span>
                 <button onclick="openUpdateSealModal(${sIdx})" class="bg-amber-500 hover:bg-amber-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold shadow">🔄 Thay</button>
                 <button onclick="openRemoveSealModal(${sIdx})" class="bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold shadow">🛑 Tháo</button>
+                <button onclick="openMoveSealModal(${sIdx})" class="admin-only bg-cyan-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold shadow">🔀 Chuyển</button>
                 ${selArr.length < owned.size ? `<button onclick="selectAllSeals(${sIdx})" class="text-indigo-700 text-xs font-bold px-2 py-1">Chọn hết</button>` : ''}
                 <button onclick="clearPositionSelection(${sIdx})" class="text-gray-500 text-xs font-bold px-2 py-1">✕ Bỏ chọn</button>
             </div>`;
@@ -3207,7 +3555,7 @@
             histArr.unshift({
                 ...ownerStamp(),
                 date,
-                newSeal: newSealStr,
+                newSeal: newCodesArr.join(', '),
                 oldSeal: 'Thêm mới độc lập',
                 reason: 'Bổ sung số chì',
                 images: imgBase64 ? [storeImage(imgBase64)] : []
@@ -3306,7 +3654,7 @@
             histArr.unshift({
                 ...ownerStamp(),
                 date,
-                newSeal: newSealStr,
+                newSeal: newCodesArr.join(', '),
                 oldSeal: selectedOld.length > 0 ? selectedOld.join(', ') : 'Không có',
                 reason,
                 images: imgBase64 ? [storeImage(imgBase64)] : []
@@ -3460,13 +3808,31 @@
         let histArr = getHistoryArray(seal);
         let h = histArr[activeEditHistoryIndex];
         if (!canModifyEntry(h)) { closeModal('editHistoryModal'); denyEntry(); return; }
+        let newText = document.getElementById('editHistNewSeal').value.trim();
+        const before = codesOf(h.newSeal);
+        const tokens = parseSealInput(newText);
+        const isNote = !/\d/.test(newText);   // vd "Đã tháo trống"
+        const bad = isNote ? null : tokens.find(c => !isValidSixDigitSeal(c));
+        if (bad) { showToast(`⚠️ Số chì "${bad}" cần đủ 6 chữ số.`, 'warn'); return; }
+        const after = isNote ? [] : codesOf(newText);
+        const added = after.filter(c => !before.includes(c));
+        for (const c of added) {
+            const g = checkSealExistsGlobally(c, activeLocoIndex, activeSealIndex);
+            if (g.exists) { showToast(`🚨 Trùng! "${c}" đang ở ${g.locoNumber} / ${g.positionName}`, 'error'); return; }
+        }
+        if (!isNote) newText = after.join(', ');
+        const activeBefore = extractActiveSealsFromPosition(seal);
         createSafetyBackup('edit_history');
         const beforeEdit = { date: h.date, newSeal: h.newSeal, oldSeal: h.oldSeal, reason: h.reason };
         h.date = getDateField('editHistDate');
-        h.newSeal = document.getElementById('editHistNewSeal').value.trim();
+        h.newSeal = newText;
         h.oldSeal = document.getElementById('editHistOldSeal').value.trim();
         h.reason = document.getElementById('editHistReason').value.trim();
         seal.history = histArr;
+        const removed = before.filter(c => !after.includes(c) && !histArr.some(x => codesOf(x.newSeal).includes(c)));
+        const takenOutLater = new Set();
+        histArr.slice(0, activeEditHistoryIndex).forEach(x => (String(x.oldSeal || '').match(CONFIG.SEAL_EXTRACT_REGEX) || []).forEach(c => takenOutLater.add(c)));
+        seal.activeSeals = [...new Set(activeBefore.filter(c => !removed.includes(c)).concat(added.filter(c => !takenOutLater.has(c))))];
         logAudit('SỬA_LỊCH_SỬ', { locoNumber: locomotives[activeLocoIndex].number, sealName: seal.name, before: beforeEdit, after: { date: h.date, newSeal: h.newSeal, oldSeal: h.oldSeal, reason: h.reason } });
         saveItem('loco', locomotives[activeLocoIndex], '✅ Đã cập nhật lịch sử!', { sensitive: true }).then(() => {
             closeModal('editHistoryModal');
@@ -3603,13 +3969,18 @@
     function promptDeleteHistory(sealIdx, histIdx) {
         const _seal = getSealArray(locomotives[activeLocoIndex])[sealIdx];
         if (!canModifyEntry(getHistoryArray(_seal)[histIdx])) { denyEntry(); return; }
-        requestConfirm("Xóa bản ghi lịch sử này?\nLưu ý: số chì trong dòng này sẽ KHÔNG còn được tính vào Thống kê (chỉ nên xóa khi nhập nhầm; muốn ẩn cho gọn thì dùng nút Ẩn).\n(Có thể bấm “Hoàn tác” trong 10 giây.)", () => {
+        const _hist = getHistoryArray(_seal);
+        const _active = extractActiveSealsFromPosition(_seal);
+        const dropCodes = codesOf(_hist[histIdx].newSeal).filter(c => _active.includes(c) && !_hist.some((x, i) => i !== histIdx && codesOf(x.newSeal).includes(c)));
+        const dropText = dropCodes.length ? `\nSẽ gỡ khỏi vị trí: ${dropCodes.join(', ')}` : '';
+        requestConfirm(`Xóa bản ghi lịch sử này (nhập nhầm)?${dropText}\nSố chì trong dòng này sẽ KHÔNG còn được tính vào Thống kê; muốn ẩn cho gọn thì dùng nút Ẩn.\n(Có thể bấm “Hoàn tác” trong 10 giây.)`, () => {
             let sealList = getSealArray(locomotives[activeLocoIndex]);
             let seal = sealList[sealIdx];
             let histArr = getHistoryArray(seal);
             createSafetyBackup('delete_history');
             const removedH = histArr.splice(histIdx, 1)[0] || {};
             seal.history = histArr;
+            seal.activeSeals = extractActiveSealsFromPosition(seal).filter(c => !dropCodes.includes(c));
             logAudit('XÓA_LỊCH_SỬ', { locoNumber: locomotives[activeLocoIndex].number, sealName: seal.name, date: removedH.date, newSeal: removedH.newSeal, oldSeal: removedH.oldSeal, reason: removedH.reason, images: getImagesArray(removedH).length });
             const locNo = locomotives[activeLocoIndex].number;
             saveItem('loco', locomotives[activeLocoIndex], null, { sensitive: true }).then(() => {
@@ -4330,7 +4701,19 @@
         document.getElementById('stationManagerModal').classList.remove('hidden');
     }
 
+    let editingStationId = null;
+    let autoReceiver = '';
+    function fillLastReceiver() {   // người nhận gần nhất của trạm đang chọn
+        const input = document.getElementById('siNguoiNhan');
+        if (input.value.trim() && input.value !== autoReceiver) return;
+        const unit = document.getElementById('siReceiverUnit').value;
+        const last = stationIssues.filter(i => i.receiverUnit === unit && i.nguoiNhan).sort((a, b) => b.id - a.id)[0];
+        autoReceiver = last ? last.nguoiNhan : '';
+        input.value = autoReceiver;
+    }
     function openCreateStationIssueModal() {
+        editingStationId = null;
+        document.getElementById('siModalTitle').textContent = '📝 Tạo phiếu xuất cấp chì cho đơn vị';
         document.getElementById('siSoHieu').value = '';
         setDateField('siNgay', getTodayDDMMYY());
         document.getElementById('siNguoiGiao').value = 'Triệu Việt Phương';
@@ -4339,7 +4722,40 @@
         document.getElementById('siRangeTo').value = '';
         document.getElementById('siSealsListInput').value = '';
         document.getElementById('siReason').value = 'Cấp phát chì niêm phong định kỳ';
+        const filter = document.getElementById('stationFilterSelect').value;
+        if (filter !== 'ALL') document.getElementById('siReceiverUnit').value = filter;
+        autoReceiver = '';
+        fillLastReceiver();
         document.getElementById('createStationIssueModal').classList.remove('hidden');
+    }
+    function openEditStationIssue(issueId) {
+        const item = stationIssues.find(i => i.id === issueId);
+        if (!item) return;
+        if (!canModifyEntry(item)) { denyEntry(); return; }
+        openCreateStationIssueModal();
+        editingStationId = issueId;
+        document.getElementById('siModalTitle').textContent = '✏️ Sửa phiếu xuất chì';
+        const unit = document.getElementById('siReceiverUnit');
+        if (!Array.from(unit.options).some(o => o.value === item.receiverUnit)) unit.add(new Option(item.receiverUnit, item.receiverUnit));
+        unit.value = item.receiverUnit;
+        document.getElementById('siSoHieu').value = item.soHieu || '';
+        setDateField('siNgay', item.ngay);
+        document.getElementById('siNguoiGiao').value = item.nguoiGiao || '';
+        document.getElementById('siNguoiNhan').value = item.nguoiNhan || '';
+        document.getElementById('siReason').value = item.reason || '';
+        document.getElementById('siSealsListInput').value = (Array.isArray(item.seals) ? item.seals : Object.values(item.seals || {})).join(', ');
+    }
+    // Số chì sắp cấp đã nằm ở đâu chưa (đang lắp, đã từng lắp, đã cấp trạm khác)
+    function stationConflicts(codes, excludeId) {
+        const where = new Map();
+        const note = (c, text) => { if (!where.has(c)) where.set(c, text); };
+        locomotives.forEach(loc => getSealArray(loc).forEach(seal => extractActiveSealsFromPosition(seal).forEach(c => note(c, `đang lắp ${loc.number} / ${seal.name}`))));
+        stationIssues.forEach(it => {
+            if (it.id === excludeId) return;
+            (Array.isArray(it.seals) ? it.seals : Object.values(it.seals || {})).forEach(c => note(String(c), `đã cấp ${it.receiverUnit} ngày ${it.ngay}`));
+        });
+        locomotives.forEach(loc => getSealArray(loc).forEach(seal => recordedCodes(seal).forEach(c => note(c, `đã từng lắp ${loc.number} / ${seal.name}`))));
+        return codes.filter(c => where.has(c)).map(c => `• ${c}: ${where.get(c)}`);
     }
 
     function generateSealRange() {
@@ -4404,24 +4820,32 @@
             }
         }
 
-        const newIssue = {
-            ...ownerStamp(),
-            id: Date.now(),
-            receiverUnit,
-            soHieu,
-            ngay,
-            nguoiGiao,
-            nguoiNhan,
-            reason,
-            seals: sealsArr
+        const editId = editingStationId;
+        const old = editId === null ? null : stationIssues.find(i => i.id === editId);
+        if (editId !== null && !old) { showToast('⚠️ Phiếu này không còn nữa.', 'warn'); return; }
+        if (old && !canModifyEntry(old)) { denyEntry(); return; }
+        const fields = { receiverUnit, soHieu, ngay, nguoiGiao, nguoiNhan, reason, seals: sealsArr };
+
+        const commit = () => {
+            let issue;
+            if (old) {
+                createSafetyBackup('edit_station_issue');
+                issue = Object.assign({}, stationIssues.find(i => i.id === editId), fields);
+                logAudit('SỬA_PHIẾU_XUẤT', { id: editId, before: old, after: fields });
+            } else {
+                issue = { ...ownerStamp(), id: Date.now(), ...fields };
+                logAudit('TẠO_PHIẾU_XUẤT', { id: issue.id, receiverUnit, soHieu, seals: sealsArr.length });
+            }
+            saveItem('station', issue, old ? '✅ Đã cập nhật phiếu xuất!' : '✅ Đã lưu phiếu xuất chì cho trạm!', { sensitive: !!old });
+            stationIssues.sort((a, b) => b.id - a.id);
+            closeModal('createStationIssueModal');
+            filterStationIssues();
         };
 
-        stationIssues.unshift(newIssue);
-        logAudit('TẠO_PHIẾU_XUẤT', { id: newIssue.id, receiverUnit, soHieu, seals: sealsArr.length });
-        saveItem('station', newIssue, '✅ Đã lưu phiếu xuất chì cho trạm!').then(() => {
-            closeModal('createStationIssueModal');
-            renderStationIssuesList(stationIssues);
-        });
+        const had = new Set(old ? Object.values(old.seals || {}).map(String) : []);
+        const clash = stationConflicts(sealsArr.filter(c => !had.has(c)), editId);
+        if (clash.length) requestConfirm(`${clash.length} số chì đã có nơi khác:\n\n${clash.slice(0, 12).join('\n')}${clash.length > 12 ? '\n…' : ''}\n\nVẫn lưu phiếu?`, commit);
+        else commit();
     }
 
     function filterStationIssues() {
@@ -4449,13 +4873,14 @@
             
             container.innerHTML += `
                 <div class="bg-gray-50 border p-3.5 rounded-xl text-xs space-y-2 shadow-sm">
-                    <div class="flex justify-between items-center">
-                        <div class="flex items-center gap-2">
+                    <div class="flex flex-wrap justify-between items-center gap-2">
+                        <div class="flex flex-wrap items-center gap-2">
                             <span class="bg-violet-100 text-violet-900 font-extrabold px-2.5 py-1 rounded-lg">${esc(item.receiverUnit)}</span>
                             <span class="text-gray-500 font-semibold">📅 ${esc(item.ngay)}</span>
                             ${item.soHieu ? `<span class="text-indigo-600 font-bold">Số: ${esc(item.soHieu)}</span>` : ''}
                         </div>
                         <div class="flex gap-1.5">
+                            <button onclick="openEditStationIssue(${item.id})" class="bg-indigo-50 text-indigo-700 px-2.5 py-1 rounded font-bold" title="Sửa phiếu">✏️</button>
                             <button onclick="openStationBienBan(${item.id})" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 rounded font-bold shadow">📄 Xuất Biên Bản</button>
                             <button onclick="promptDeleteStationIssue(${item.id})" class="bg-red-50 hover:bg-red-100 text-red-600 px-2.5 py-1 rounded font-bold" title="Xóa phiếu">🗑️</button>
                         </div>
